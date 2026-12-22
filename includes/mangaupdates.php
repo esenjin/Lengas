@@ -40,10 +40,9 @@ function mangaupdates_decode_slug(string $slug): ?int {
 // ── Assainissement d'une URL MangaUpdates ─────────────────────────────────────
 // N'accepte qu'une URL http(s) du domaine mangaupdates.com, sans espace ni
 // caractère susceptible de sortir d'un attribut HTML ; renvoie '' sinon.
-// Indispensable pour les valeurs venues de l'extérieur (Syngas, base
-// communautaire) : l'URL est ensuite affichée comme lien sur les pages
-// publiques, une valeur arbitraire (« javascript:… », guillemets…) y
-// deviendrait une faille XSS.
+// Indispensable pour les valeurs venues de l'extérieur : l'URL est ensuite
+// affichée comme lien sur les pages publiques, une valeur arbitraire
+// (« javascript:… », guillemets…) y deviendrait une faille XSS.
 function mangaupdates_sanitize_url(?string $url): string {
     $url = trim((string)$url);
     if ($url === '') return '';

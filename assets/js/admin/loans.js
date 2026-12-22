@@ -278,7 +278,7 @@ function displayLoanList(loans) {
 }
 
 // Échappement HTML des valeurs insérées via innerHTML (noms de séries et
-// d'auteurs, éventuellement issus de sources externes comme Syngas).
+// d'auteurs, éventuellement issus de sources externes).
 function loansEscape(str) {
     return String(str ?? '').replace(/[&<>"']/g, c => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'

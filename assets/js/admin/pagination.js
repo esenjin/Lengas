@@ -216,7 +216,6 @@ function createLightSeriesCard(series) {
             <div class="series-badges series-badges--links">
                 ${series.mangaupdates_url ? `<a class="mu-badge" href="${pgEscape(safeHttpUrl(series.mangaupdates_url))}" target="_blank" rel="noopener" title="Voir sur MangaUpdates"><img src="assets/img/mulogo.png" alt="MangaUpdates" class="mu-logo"></a>` : ''}
                 ${series.manganews_url ? `<a class="manganews-badge" href="${pgEscape(safeHttpUrl(series.manganews_url))}" target="_blank" rel="noopener" title="Voir sur Manga News"><img src="assets/img/mnlogo.png" alt="Manga News" class="manganews-logo"></a>` : ''}
-                ${series.syngas_uid ? `<a class="syngas-badge" href="${syngasPublicUrl(series.syngas_uid)}" target="_blank" rel="noopener" title="Voir sur Syngas"><img src="assets/img/synlogo.png" alt="Syngas" class="syngas-logo"></a>` : ''}
             </div>
             <div class="series-badges series-badges--tags">
                 ${series.mature ? '<span class="mature-badge">🔞 mature</span>' : ''}

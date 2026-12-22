@@ -368,8 +368,7 @@ function fillSeriesDetailModal(series) {
         (isAnime ? publicEditionsBadgeHtml(series) : '') +
         (isAnime ? publicAnilistBadgeHtml(series) : '') +
         `${(!isAnime && series.mangaupdates_url) ? `<a class="mu-badge" href="${publicEscape(safeHttpUrl(series.mangaupdates_url))}" target="_blank" rel="noopener" title="Voir sur MangaUpdates"><img src="assets/img/mulogo.png" alt="MangaUpdates" class="mu-logo"></a>` : ''}` +
-        `${(!isAnime && series.manganews_url) ? `<a class="manganews-badge" href="${publicEscape(safeHttpUrl(series.manganews_url))}" target="_blank" rel="noopener" title="Voir sur Manga News"><img src="assets/img/mnlogo.png" alt="Manga News" class="manganews-logo"></a>` : ''}` +
-        `${(!isAnime && series.syngas_uid) ? `<a class="syngas-badge" href="${syngasPublicUrl(series.syngas_uid)}" target="_blank" rel="noopener" title="Voir sur Syngas"><img src="assets/img/synlogo.png" alt="Syngas" class="syngas-logo"></a>` : ''}`;
+        `${(!isAnime && series.manganews_url) ? `<a class="manganews-badge" href="${publicEscape(safeHttpUrl(series.manganews_url))}" target="_blank" rel="noopener" title="Voir sur Manga News"><img src="assets/img/mnlogo.png" alt="Manga News" class="manganews-logo"></a>` : ''}`;
     const tagsHtml =
         `${series.mature ? '<span class="mature-badge">🔞 mature</span>' : ''}` +
         `${(!isAnime && series.read_elsewhere) ? '<span class="read-elsewhere-badge">📖 lue ailleurs</span>' : ''}` +

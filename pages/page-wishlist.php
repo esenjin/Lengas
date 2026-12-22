@@ -12,7 +12,6 @@ require_once 'includes/opengraph.php';
 require_once 'includes/anilist.php';
 require 'includes/mangaupdates.php'; // pour le réchauffage de cache après « Ajouter à la collection » (manga)
 require_once 'includes/babengas.php'; // validation/normalisation de l'URL Manga News (manganews_normalize_url)
-require_once 'includes/syngas.php';   // lien public d'une fiche Syngas (syngas_site_url)
 require 'fonctions/series.php';
 require 'fonctions/volumes.php';
 require 'fonctions/anime.php';
@@ -62,21 +61,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Fiche complète d'un manga (création si index vide, sinon mise à jour) :
-    // nom, tous les contributeurs, vignette, URL MangaUpdates / Manga News et
-    // identifiant Syngas. Formulaire multipart (upload de vignette).
+    // nom, tous les contributeurs, vignette, URL MangaUpdates / Manga News.
+    // Formulaire multipart (upload de vignette).
     if (isset($_POST['save_wishlist_entry'])) {
         $raw_index = trim((string)($_POST['index'] ?? ''));
         $index     = $raw_index === '' ? null : (int)$raw_index;
 
         $links = wishlist_validate_links(
             (string)($_POST['mangaupdates_url'] ?? ''),
-            (string)($_POST['manganews_url'] ?? ''),
-            (string)($_POST['syngas_uid'] ?? '')
+            (string)($_POST['manganews_url'] ?? '')
         );
         if (!$links['ok']) {
             wishlist_page_json(['success' => false, 'message' => $links['message']]);
         }
-        [$mangaupdates_url, $manganews_url, $syngas_uid] = $links['values'];
+        [$mangaupdates_url, $manganews_url] = $links['values'];
 
         // Vignette : contrairement à l'ajout d'une série, un échec de
         // téléversement est bloquant ici (c'est souvent la raison même de
@@ -95,7 +93,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'contributors'     => admin_read_contributors_from_post('wl_contrib'),
             'mangaupdates_url' => $mangaupdates_url,
             'manganews_url'    => $manganews_url,
-            'syngas_uid'       => $syngas_uid,
             'new_image'        => $new_image,
             'remove_image'     => !empty($_POST['remove_image']),
         ]));
@@ -180,7 +177,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // liste d'envies (manga uniquement — les animés passent par la branche
     // ci-dessus, sans formulaire à remplir). Même jeu de champs que la
     // modale d'ajout de series.php sur admin.php, upload d'image compris,
-    // plus l'identifiant Syngas et la reprise de la vignette de l'entrée.
+    // plus la reprise de la vignette de l'entrée.
     // add_series_from_wishlist() garantit que l'entrée de la wishlist n'est
     // retirée QUE si la série a effectivement été créée.
     if (isset($_POST['add_series_from_wishlist'])) {
@@ -218,24 +215,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         // Liens facultatifs : mêmes validations que la fiche de la liste
-        // d'envies (URL MangaUpdates assainie, URL Manga News normalisée,
-        // identifiant Syngas au format UUID).
+        // d'envies (URL MangaUpdates assainie, URL Manga News normalisée).
         $links = wishlist_validate_links(
             (string)($_POST['mangaupdates_url'] ?? ''),
-            (string)($_POST['manganews_url'] ?? ''),
-            (string)($_POST['syngas_uid'] ?? '')
+            (string)($_POST['manganews_url'] ?? '')
         );
         if (!$links['ok']) {
             wishlist_page_json(['success' => false, 'message' => $links['message']]);
         }
-        [$mangaupdates_url, $manganews_url, $syngas_uid] = $links['values'];
-
-        // Un UID Syngas déjà porté par une autre série ferait échouer
-        // l'écriture (index unique idx_series_syngas_uid) : message clair
-        // plutôt qu'une PDOException brute.
-        if ($syngas_uid !== '' && ($dup = find_series_by_syngas_uid($data, $syngas_uid))) {
-            wishlist_page_json(['success' => false, 'message' => "Cet identifiant Syngas est déjà lié à la série « {$dup['name']} » de votre collection."]);
-        }
+        [$mangaupdates_url, $manganews_url] = $links['values'];
 
         // Initialiser $image à null par défaut, même logique que admin.php :
         // un échec de téléversement n'empêche pas l'ajout de la série.
@@ -268,7 +256,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'reading_abandoned'  => $reading_abandoned,
             'rating'             => $rating,
             'reread_count'       => $reread_count,
-            'syngas_uid'         => $syngas_uid,
         ]);
 
         // Réchauffer le cache MangaUpdates pour la nouvelle série, même
@@ -384,8 +371,7 @@ $move_candidates = array_map(function ($s) {
                     <button id="add-to-wishlist-btn" class="button button-ats">Ajouter</button>
                     <!-- Fiche complète : ouvre la modale d'édition en mode création,
                          préremplie avec ce qui a déjà été saisi ci-dessus (vignette,
-                         contributeurs supplémentaires, liens MangaUpdates / Manga News /
-                         Syngas). -->
+                         contributeurs supplémentaires, liens MangaUpdates / Manga News). -->
                     <button type="button" id="open-wishlist-entry-modal" class="button button-opt wishlist-full-entry-btn">
                         <img src="https://api.iconify.design/mdi/card-account-details-outline.svg?color=currentColor" width="16" height="16" alt="">
                         Fiche complète…
@@ -515,12 +501,6 @@ $move_candidates = array_map(function ($s) {
                     <input type="text" name="mangaupdates_url" id="wle-mangaupdates-url" placeholder="https://www.mangaupdates.com/series/xxxxxxx/nom-de-la-serie (facultatif)">
                     <p>URL Manga News :</p>
                     <input type="text" name="manganews_url" id="wle-manganews-url" placeholder="https://www.manga-news.com/index.php/serie/Nom-de-la-serie (facultatif)">
-                    <p>Identifiant Syngas :</p>
-                    <input type="text" name="syngas_uid" id="wle-syngas-uid" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx (facultatif)" spellcheck="false">
-                    <p class="hint">
-                        Visible dans l'adresse d'une fiche Syngas (<code>serie.php?id=…</code>).
-                        <a href="<?= htmlspecialchars(syngas_site_url()) ?>" target="_blank" rel="noopener">Accéder à Syngas ↗</a>
-                    </p>
                     <p class="hint">Toutes ces informations seront reprises dans le formulaire d'ajout le jour du passage en collection.</p>
 
                     <button type="submit" class="button" id="wle-submit-btn">Enregistrer</button>
@@ -595,8 +575,6 @@ $move_candidates = array_map(function ($s) {
                     <p>URL Manga News :</p>
                     <input type="text" name="manganews_url" id="asfw-manganews-url" placeholder="https://www.manga-news.com/index.php/serie/Nom-de-la-serie" autocomplete="off">
                     <p class="hint"><a tabindex="0" data-hint="L'URL Manga News permet de connaître le nombre de tomes réellement parus en France et le statut de publication de l'édition française, via le service Babengas (outil « Vérification via Babengas » de la page Outils). Sur manga-news.com, ouvrez la fiche de la série (adresse en /serie/Nom-de-la-serie) et copiez l'URL complète.">À quoi ça sert ? Où la trouver ?</a></p>
-                    <p>Identifiant Syngas :</p>
-                    <input type="text" name="syngas_uid" id="asfw-syngas-uid" placeholder="Identifiant de la fiche Syngas liée (facultatif)" autocomplete="off" spellcheck="false">
                     <label>
                         <input type="checkbox" name="mature" id="asfw-mature"> Contenu mature 🔞
                     </label>
@@ -700,8 +678,6 @@ $move_candidates = array_map(function ($s) {
         // Registre des rôles de contributeur, même source que admin.php —
         // voir includes/helpers.php, contributor_roles_for_js().
         window.contributorRoles = <?= json_encode(contributor_roles_for_js(), JSON_UNESCAPED_UNICODE) ?>;
-        // Racine publique de Syngas (lien « Voir sur Syngas » des cartes).
-        window.syngasSiteUrl = <?= json_encode(syngas_site_url(), JSON_UNESCAPED_SLASHES) ?>;
 
         let wishlistData = <?= json_encode(array_values($wishlist), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
         // Entrée animée en attente de confirmation d'import Anilist (modale
@@ -1010,7 +986,6 @@ $move_candidates = array_map(function ($s) {
             document.getElementById('wle-name').value             = item.name || '';
             document.getElementById('wle-mangaupdates-url').value = item.mangaupdates_url || '';
             document.getElementById('wle-manganews-url').value    = item.manganews_url || '';
-            document.getElementById('wle-syngas-uid').value       = item.syngas_uid || '';
 
             const container = document.getElementById('wle-contributors');
             if (typeof contributorsRenderList === 'function') {
@@ -1170,8 +1145,8 @@ $move_candidates = array_map(function ($s) {
 
         // ── Ajouter une série depuis la wishlist (mangas) ──────────────────────
         // Ouvre #add-series-from-wishlist-modal, préremplie avec TOUTE la
-        // fiche de l'entrée : contributeurs, liens, identifiant Syngas et
-        // vignette (reprise par défaut). Rien n'est envoyé au serveur à
+        // fiche de l'entrée : contributeurs, liens et vignette
+        // (reprise par défaut). Rien n'est envoyé au serveur à
         // l'ouverture : seule la soumission du formulaire crée la série et
         // retire l'entrée, en une seule opération côté PHP.
         let pendingAddSeriesFromWishlistIndex = null;
@@ -1184,7 +1159,6 @@ $move_candidates = array_map(function ($s) {
             document.getElementById('asfw-name').value             = item.name || '';
             document.getElementById('asfw-mangaupdates-url').value = item.mangaupdates_url || '';
             document.getElementById('asfw-manganews-url').value    = item.manganews_url || '';
-            document.getElementById('asfw-syngas-uid').value       = item.syngas_uid || '';
 
             const asfwContribContainer = document.getElementById('asfw-contributors');
             if (asfwContribContainer && typeof contributorsRenderList === 'function') {
@@ -1317,9 +1291,6 @@ $move_candidates = array_map(function ($s) {
             }
             if (!isAnime && safeHttpUrl(item.manganews_url)) {
                 links.push(`<a href="${htmlEscape(safeHttpUrl(item.manganews_url))}" target="_blank" rel="noopener" title="Voir sur Manga News"><img src="../assets/img/mnlogo.png" alt="Manga News"></a>`);
-            }
-            if (!isAnime && item.syngas_uid && window.syngasSiteUrl) {
-                links.push(`<a href="${htmlEscape(window.syngasSiteUrl + 'serie.php?id=' + encodeURIComponent(item.syngas_uid))}" target="_blank" rel="noopener" title="Voir sur Syngas"><img src="../assets/img/synlogo.png" alt="Syngas"></a>`);
             }
             if (isAnime && item.anilist_id) {
                 links.push(`<a href="https://anilist.co/anime/${encodeURIComponent(item.anilist_id)}" target="_blank" rel="noopener" title="Voir sur Anilist"><img src="../assets/img/anilogo.png" alt="Anilist"></a>`);

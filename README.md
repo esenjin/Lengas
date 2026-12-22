@@ -11,7 +11,6 @@
 - [Mise à jour depuis d'anciennes versions majeures](#mise-à-jour-depuis-danciennes-versions-majeures)
 - [Importer une base de données](#importer-une-base-de-données)
 - [Comment vérifier les sorties françaises avec Babengas](#comment-vérifier-les-sorties-françaises-avec-babengas)
-- [Comment utiliser Syngas](#comment-utiliser-syngas)
 - [Comment se connecter avec Vestikan](#comment-se-connecter-avec-vestikan)
 - [Structure des fichiers](#structure-des-fichiers)
 - [Crédits](#crédits)
@@ -35,7 +34,6 @@ Lengas est une application web légère et intuitive pour gérer et suivre votre
 - Activer un mode privé pour cacher votre bibliothèque, réglable séparément pour chaque collection
 - Choisir un thème (clair, sombre ou personnalisé)
 - Vérifier le nombre de tomes parus en France, et le statut de publication de l'édition française, avec Babengas (Manga News, facultatif)
-- Pré-remplir et mutualiser vos fiches mangas/light-novels avec **Syngas**, la base commune des mangathèques Lengas
 - Vous connecter avec Vestikan (SSO facultatif)
 
 ---
@@ -71,7 +69,6 @@ Depuis la version 4.0, chaque série porte un **type** : `manga` (regroupant aus
 - Association à une fiche MangaUpdates (URL) pour le suivi du nombre de tomes et du statut de publication
 - Remplissage automatique des URL MangaUpdates en masse via l'outil « Association MangaUpdates » (recherche par titre + auteur), avec possibilité d'exclure une ou plusieurs catégories de la recherche (ex. les light-novels, dont la publication FR ne suit pas MangaUpdates)
 - Association à une fiche Manga News (URL) pour connaître le nombre de tomes réellement parus en France et le statut de publication VF, via le service Babengas
-- Recherche et liaison à une fiche **Syngas** (base commune des mangathèques Lengas) pour pré-remplir automatiquement une fiche, disponible à l'ajout et à l'édition — voir [Comment utiliser Syngas](#comment-utiliser-syngas)
 - **Contributeurs** : liste d'un ou plusieurs contributeurs par série, chacun avec un nom et un rôle (Auteur, Scénariste, Dessinateur, Illustrateur, Coloriste, Traducteur, Adaptateur, Lettreur, Éditeur, ou « Autre » avec précision libre) — voir [Personnalités](#personnalités). Une même personne peut apparaître plusieurs fois sur une série avec des rôles différents (ex. Auteur et Illustrateur). Au moins un contributeur de rôle « Auteur » et un de rôle « Éditeur » sont requis à la création d'une série ; les lignes s'ajoutent librement via un bouton « + »
 
 ### Personnalités
@@ -135,13 +132,13 @@ Annuaire public des contributeurs de la Mangathèque (`personnalites.php`, lien 
 
 ### Liste d'envies
 - Ajout et suppression de séries dans une liste d'envies, typée (manga ou animé)
-- Affichage en **grille de cartes** : une petite carte par série, avec sa vignette, son titre, son auteur (ou son studio pour un animé), un badge de type et les liens externes connus (MangaUpdates, Manga News, Syngas, Anilist). Sans vignette, la carte affiche la vignette par défaut du site. Chaque carte propose trois actions : **ajouter à la collection**, **modifier la fiche** (mangas uniquement) et **retirer des envies**. Recherche (titre et tous les contributeurs), filtre par type et tri (titre, auteur / studio, éditeur, croissant / décroissant) inchangés
-- **Fiche complète d'un manga** : en plus du nom, une entrée peut porter sa **vignette**, **tous ses contributeurs** (mêmes rôles que les fiches de la collection, au moins un « Auteur » et un « Éditeur »), son **URL MangaUpdates**, son **URL Manga News** et son **identifiant Syngas**. Comme pour une fiche de la collection, le nom, au moins un « Auteur » et au moins un « Éditeur » sont obligatoires. L'ajout rapide (nom / auteur / éditeur) reste disponible, et le bouton « Fiche complète… » ouvre directement la fiche détaillée
-- Au passage en collection d'un manga, le formulaire d'ajout est prérempli avec toute la fiche (contributeurs, liens, identifiant Syngas) et propose de reprendre la vignette de la liste d'envies
+- Affichage en **grille de cartes** : une petite carte par série, avec sa vignette, son titre, son auteur (ou son studio pour un animé), un badge de type et les liens externes connus (MangaUpdates, Manga News, Anilist). Sans vignette, la carte affiche la vignette par défaut du site. Chaque carte propose trois actions : **ajouter à la collection**, **modifier la fiche** (mangas uniquement) et **retirer des envies**. Recherche (titre et tous les contributeurs), filtre par type et tri (titre, auteur / studio, éditeur, croissant / décroissant) inchangés
+- **Fiche complète d'un manga** : en plus du nom, une entrée peut porter sa **vignette**, **tous ses contributeurs** (mêmes rôles que les fiches de la collection, au moins un « Auteur » et un « Éditeur »), son **URL MangaUpdates** et son **URL Manga News**. Comme pour une fiche de la collection, le nom, au moins un « Auteur » et au moins un « Éditeur » sont obligatoires. L'ajout rapide (nom / auteur / éditeur) reste disponible, et le bouton « Fiche complète… » ouvre directement la fiche détaillée
+- Au passage en collection d'un manga, le formulaire d'ajout est prérempli avec toute la fiche (contributeurs, liens) et propose de reprendre la vignette de la liste d'envies
 - Pour un animé, une recherche Anilist préremplit et mémorise l'identifiant de la fiche ; un champ **studio** remplace le champ auteur, sans champ éditeur. La couverture Anilist est **téléchargée dès l'ajout** et devient la vignette Anilist de la série lors du passage en collection, sans nouveau téléchargement. Les entrées plus anciennes (sans vignette, ou importées sans studio) sont complétées automatiquement depuis Anilist à l'ouverture de la page, par lots de 10 fiches. L'outil d'import Anilist transmet désormais aussi le studio
 - Une série animée pas encore diffusée y est automatiquement dirigée depuis la modale d'ajout d'animé
 - Possibilité d'ajouter une série de la liste d'envies à votre collection ; pour un animé déjà associé à une fiche Anilist, l'import est immédiat, sans nouvelle recherche
-- **Déplacer dans la liste** : mouvement inverse, retire une série de votre collection (manga ou animé) pour la replacer dans la liste d'envies, préremplie avec ses informations déjà connues (tous les contributeurs, liens et identifiant Syngas pour un manga, studio pour un animé, vignette dans les deux cas) ; si la série a des tomes actuellement prêtés, un avertissement bloquant est affiché avant de continuer
+- **Déplacer dans la liste** : mouvement inverse, retire une série de votre collection (manga ou animé) pour la replacer dans la liste d'envies, préremplie avec ses informations déjà connues (tous les contributeurs et liens pour un manga, studio pour un animé, vignette dans les deux cas) ; si la série a des tomes actuellement prêtés, un avertissement bloquant est affiché avant de continuer
 - Les vignettes de la liste d'envies sont protégées du nettoyage des images orphelines et supprimées avec leur entrée
 
 ### Gestion des prêts
@@ -185,10 +182,9 @@ Tous les outils du site sont accessibles depuis `pages/page-outils.php`, accessi
 - **Vérification des mangas** (`pages/outils/outil-coherences.php`) : repère les anomalies (doublons, numéros manquants, mauvais tag « dernier tome »/« dernier épisode », statut différent de MangaUpdates ou d'Anilist, prêts orphelins, série animée sans identifiant Anilist, épisode terminé sans date, vignette Anilist introuvable, contributeur sans rôle attribué, etc.) et propose une édition rapide de la série concernée (dont l'attribution d'un rôle en un clic pour un contributeur qui n'en a pas encore) ; les anomalies factuelles d'une série animée renvoient vers sa fiche Anilist pour correction à la source. L'analyse ne démarre jamais automatiquement : elle n'est lancée que sur clic explicite du bouton dédié. Après une édition rapide, la page n'est pas rechargée et l'analyse n'est pas relancée automatiquement : la série modifiée est simplement repérée par un liseré et un badge « ✓ Modifiée » dans la liste déjà affichée, en attendant une nouvelle analyse
 - **Sauvegardes** (`pages/outils/outil-sauvegardes.php`) : création et téléchargement d'archives de vos données, ainsi que l'export JSON complet (inclut les tables et les vignettes propres à l'Animethèque)
 - **Association MangaUpdates** (`pages/outils/outil-associations-mu.php`) : recherche automatique d'une fiche pour chaque série sans URL (corrélation titre + auteur), avec progression en direct et validation avant enregistrement ; un second outil récupère de la même façon les genres manquants
-- **Synchronisation Syngas** (`pages/outils/outil-syngas.php`) : envoie vos séries mangas/light-novels non encore liées à Syngas (après récapitulatif et confirmation) et récupère les mises à jour des séries déjà liées (comparaison champ par champ, validation sélective) — voir [Comment utiliser Syngas](#comment-utiliser-syngas)
 - **Export vers Anilist** (`pages/outils/outil-anilist-export.php`) : voir [Export vers Anilist](#export-vers-anilist)
 - **Groupage de licences** (`pages/outils/outil-groupage-licences.php`) : repère les séries sans licence qui semblent appartenir à la même œuvre (comparaison du nom et, pour les animés, des titres alternatifs Anilist, avec bonus si deux mangas partagent au moins un même auteur ou si deux animés partagent le même studio) et propose de les regrouper. Chaque suggestion se valide individuellement : création d'une nouvelle licence, rattachement à une licence existante détectée automatiquement (avec consultation de son contenu actuel avant de confirmer), rattachement à une autre licence choisie manuellement, ou ignorée. Seuil de similarité ajustable, avec un repère calculé sur le score moyen des licences déjà existantes. Analyse entièrement locale (aucun appel réseau)
-- **Vérification d'intégrité du site** (`pages/outils/outil-integrite.php`) : compare automatiquement votre instance au dépôt Gitea, **au tag correspondant à votre version installée** (si aucun tag ne correspond, la comparaison se fait avec la version la plus récente et le signale). Pour chaque fichier versionné, elle vérifie la **présence** ET le **contenu** (comparaison d'empreinte : « OK », « Modifié » ou « Manquant »). Elle repère aussi les **fichiers étrangers au dépôt** (présents sur l'instance mais absents du dépôt, hors données `uploads/` `saves/` `bdd/`, config Vestikan, thèmes personnalisés et photo de profil de l'admin), l'**état des modules facultatifs** Vestikan et Babengas (installés ? réellement activés ? service distant fonctionnel ?), l'**état de Syngas** (service joignable ? clé API provisionnée ? bannissement éventuel signalé), la **connectivité à l'API Anilist**, les permissions, les fichiers interdits, les doublons, les images orphelines (la photo de profil de l'admin et les vignettes Anilist actives ne sont jamais considérées comme orphelines), l'accès externe aux dossiers sensibles, la structure de la base de données (y compris les tables et colonnes propres à l'Animethèque), les thèmes personnalisés présents
+- **Vérification d'intégrité du site** (`pages/outils/outil-integrite.php`) : compare automatiquement votre instance au dépôt Gitea, **au tag correspondant à votre version installée** (si aucun tag ne correspond, la comparaison se fait avec la version la plus récente et le signale). Pour chaque fichier versionné, elle vérifie la **présence** ET le **contenu** (comparaison d'empreinte : « OK », « Modifié » ou « Manquant »). Elle repère aussi les **fichiers étrangers au dépôt** (présents sur l'instance mais absents du dépôt, hors données `uploads/` `saves/` `bdd/`, config Vestikan, thèmes personnalisés et photo de profil de l'admin), l'**état des modules facultatifs** Vestikan et Babengas (installés ? réellement activés ? service distant fonctionnel ?), la **connectivité à l'API Anilist**, les permissions, les fichiers interdits, les doublons, les images orphelines (la photo de profil de l'admin et les vignettes Anilist actives ne sont jamais considérées comme orphelines), l'accès externe aux dossiers sensibles, la structure de la base de données (y compris les tables et colonnes propres à l'Animethèque), les thèmes personnalisés présents
 - **Vider le cache** (`pages/outils/outil-cache.php`) : force le renouvellement du cache navigateur sur les fichiers CSS/JS du site, pour que les changements d'une mise à jour s'affichent correctement sans avoir besoin d'un rechargement forcé (Ctrl+F5). Ne touche jamais à votre session ni à vos données. Repose sur un compteur de version stocké en base (option `cache_bust_version`), utilisé par `asset_url()` (`includes/helpers.php`) comme paramètre `?v=...` de chaque CSS/JS : ce mécanisme fonctionne même si le serveur web n'a aucun droit d'écriture sur `assets/` (cas courant en hébergement mutualisé). Un rafraîchissement de la date de modification des fichiers eux-mêmes est tenté en complément, à titre de bonus non bloquant si les droits le permettent
 
 ### Aperçu de lien (OpenGraph)
@@ -397,58 +393,6 @@ Pour installer Babengas sur son homelab :
 
 ---
 
-## Comment utiliser Syngas
-
-**Syngas** est une base de données communautaire de séries mangas/light-novels, mutualisée entre tous les utilisateurs de Lengas : une même série n'a besoin d'être documentée précisément qu'une seule fois pour bénéficier à tout le monde. Contrairement à Babengas ou Vestikan, Syngas est un service **centralisé unique** (hébergé par le développeur de Lengas) — il n'y a rien à installer ni à héberger soi-même, et **aucune option marche/arrêt** dans les Options du site : la fonctionnalité est simplement disponible dès que vous choisissez de vous en servir.
-
-Le lien avec Syngas est **entièrement consultatif** : contrairement à Anilist sur l'Animethèque, aucun champ n'est jamais verrouillé après liaison — vous gardez toujours la main sur vos fiches mangas.
-
-**Périmètre : Mangathèque uniquement** (mangas et light-novels). L'Animethèque n'est pas concernée — Syngas n'a pas de notion d'animé.
-
-### Provisionnement automatique
-
-Au tout premier appel à Syngas (une recherche, ou l'outil de synchronisation, selon ce qui arrive en premier), Lengas s'enregistre automatiquement auprès de Syngas et reçoit une clé d'API, stockée localement. Aucune action de votre part n'est requise. Cette clé n'est plus jamais réaffichée par Syngas ensuite : la perdre (restauration d'une ancienne sauvegarde, par exemple) déclenchera simplement un nouveau provisionnement automatique au prochain appel.
-
-### Recherche Syngas (ajout et édition d'une série)
-
-Dans la modale d'ajout **et** la modale d'édition d'une série manga, une section « Recherche Syngas » vous permet de chercher si la série existe déjà sur Syngas. Saisissez un nom et cliquez sur « Chercher » (la recherche n'est jamais déclenchée au fil de la frappe) : jusqu'à 5 résultats s'affichent, chacun avec un lien « Voir sur Syngas » pour vérifier visuellement avant de valider. Un lien « Accéder à Syngas ↗ » en haut de cette section ouvre directement le site Syngas dans un nouvel onglet.
-
-Au clic sur « Valider » un résultat : tous les champs non vides renvoyés par Syngas **remplacent intégralement** les champs Lengas correspondants (un champ vide côté Syngas ne touche jamais à votre valeur locale) — la liste de contributeurs est ainsi entièrement remplacée par celle de Syngas si celle-ci n'est pas vide, la vignette est téléchargée et stockée localement, et la série est liée immédiatement — pas besoin de repasser par l'outil de synchronisation pour formaliser le lien.
-
-Le champ « UID Syngas » (visible dans les deux modales, sous la section de recherche) montre l'identifiant de la fiche Syngas actuellement liée, s'il y en a une. Il est rempli automatiquement à la validation d'une correspondance, mais reste **modifiable ou effaçable à la main** si besoin — le lien Syngas n'est jamais verrouillé. Un UID déjà utilisé par une autre série de votre collection est refusé avec un message explicite.
-
-> 💡 Le champ « Catégories » doit contenir littéralement le mot **« manga »** ou **« light-novel »** pour qu'une série soit reconnue par Syngas — un texte d'aide le rappelle sous le champ concerné dans les modales. Un lien survolable « Genres reconnus par Syngas », à côté du champ Genres, rappelle la liste fermée des genres que Syngas accepte réellement — un genre saisi hors de cette liste reste conservé dans Lengas mais sera ignoré par Syngas à l'envoi.
-
-### Badges de liens
-
-Comme MangaUpdates et Manga News, une série liée à Syngas affiche un badge cliquable vers sa fiche Syngas — sur la carte admin et dans la modale de détails publique.
-
-### Outil « Synchronisation Syngas »
-
-Accessible depuis la page Outils, cet outil comporte trois sections :
-
-- **Envoyer des séries à Syngas** : propose à Syngas chaque série manga/light-novel qui n'y est pas encore liée. Un récapitulatif liste les séries qui seront envoyées (avec possibilité de décocher celles à exclure) — rien n'est envoyé sans confirmation explicite. La détection de doublon se fait automatiquement côté Syngas : Lengas n'a pas besoin d'en chercher une lui-même. La série n'est liée que plus tard, une fois validée par la modération Syngas — soit automatiquement détecté à votre prochaine visite de cette page, soit en la retrouvant via la « Recherche Syngas ».
-- **Récupérer les mises à jour Syngas** : compare chaque série déjà liée à sa fiche Syngas actuelle, champ par champ, et vous laisse valider les changements avant enregistrement (case à cocher par série, ou tous à la fois). Une série sans aucun changement n'apparaît pas dans le récapitulatif. La comparaison des contributeurs est structurée (nom **et** rôle, pas un simple texte), sans tenir compte de leur ordre.
-- **Envoyer des mises à jour à Syngas** : le sens inverse — compare chaque série déjà liée à sa fiche Syngas actuelle et signale les champs qui diffèrent côté Lengas (donc que Syngas ne connaît pas encore). Un récapitulatif liste les séries avec différences, case à cocher par série ou toutes à la fois. Contrairement à l'envoi d'une nouvelle série, ceci dépose une **proposition de modification** sur la fiche existante — visible côté Syngas dans « Propositions de modification » (jamais dans « Séries en attente ») — qui attend la validation d'un modérateur avant d'être appliquée.
-
-Le nombre de tomes VF renvoyé par Syngas vient compléter les outils de cohérence (priorité Syngas → Babengas → MangaUpdates pour la « meilleure référence », sans jamais rien supprimer des autres sources).
-
-### Contrat de données avec Syngas
-
-Les contributeurs (auteur, éditeur, autres rôles — voir [Personnalités](#personnalités)) sont échangés avec Syngas sous la forme d'une liste structurée `{nom, rôle}`, avec le même registre fermé de rôles des deux côtés. Chaque requête envoyée à Syngas porte un en-tête `X-Lengas-Version`, que Syngas peut utiliser pour refuser les instances Lengas trop anciennes pour parler ce format. Le détail complet du contrat (format exact, registre de rôles, endpoints concernés) est documenté dans `SYNGAS_CONTRACT.md`, à la racine du dépôt — utile si vous exploitez ou faites évoluer votre propre instance de Syngas.
-
-### Association en masse des anciennes séries (`ajout_syngas_uid.php`)
-
-Si votre collection existait déjà avant l'intégration Syngas, un script à usage unique — `ajout_syngas_uid.php`, à la racine du site — recherche automatiquement une correspondance sur Syngas pour chaque série manga/light-novel encore sans UID Syngas, en comparant titre, auteur et éditeur. Les correspondances suffisamment fiables sont liées automatiquement (uniquement l'UID est posé, aucun autre champ n'est modifié) ; les correspondances moins sûres sont listées dans un rapport pour vérification manuelle. Ouvrez `ajout_syngas_uid.php` dans votre navigateur une fois, puis **supprimez ce fichier du serveur** — même précaution que `generate_password.php`.
-
-### Bannissement
-
-Si Syngas signale que la connexion de votre instance a été suspendue (rare, décidé par la modération Syngas), un bandeau explicite apparaît à la fois dans la section « Recherche Syngas » des modales et sur la page de l'outil de synchronisation, avec la raison fournie. Le reste de Lengas continue de fonctionner normalement — même dégradation gracieuse qu'un Babengas ou un Vestikan indisponible.
-
-L'état de Syngas (service joignable, clé API provisionnée, éventuel bannissement) est visible dans l'outil de vérification d'intégrité.
-
----
-
 ## Comment se connecter avec Vestikan
 
 Vestikan est un système de connexion SSO (« Se connecter avec Vestikan »). Son intégration à Lengas est **entièrement facultative** : sans les fichiers Vestikan ni le fichier `vestikan/vestikan-config.php`, le site reste **100 % fonctionnel** et la connexion se fait par mot de passe comme d'habitude.
@@ -498,7 +442,6 @@ lengas/
 │       ├── outil-coherences.php       # Vérification des mangas
 │       ├── outil-sauvegardes.php      # Sauvegardes et export JSON
 │       ├── outil-associations-mu.php  # Association MangaUpdates (fiches + genres)
-│       ├── outil-syngas.php           # Synchronisation Syngas (envoi/réception)
 │       ├── outil-groupage-licences.php # Groupage de licences (suggestions de regroupement)
 │       ├── outil-integrite.php        # Vérification d'intégrité du site
 │       └── outil-cache.php            # Vider le cache (rafraîchissement des assets CSS/JS)
@@ -513,7 +456,6 @@ lengas/
 │   │   ├── _admin.css
 │   │   ├── _anime.css
 │   │   ├── _babengas.css
-│   │   ├── _syngas.css
 │   │   ├── _base.css
 │   │   ├── _buttons.css
 │   │   ├── _forms.css
@@ -546,7 +488,6 @@ lengas/
 │       │   ├── autocomplete.js
 │       │   ├── series.js
 │       │   ├── contributors.js
-│       │   ├── syngas-search.js
 │       │   ├── volumes.js
 │       │   ├── anime.js
 │       │   ├── episodes.js
@@ -565,7 +506,6 @@ lengas/
 │       │       ├── babengas.js
 │       │       ├── backups.js
 │       │       ├── mangaupdates-assoc.js
-│       │       ├── syngas.js
 │       │       ├── integrity.js
 │       │       ├── anilist-import.js
 │       │       ├── anilist-sync.js
@@ -583,8 +523,6 @@ lengas/
 │   ├── mangaupdates.php      # API MangaUpdates (suivi des tomes et du statut)
 │   ├── anilist.php           # Connecteur API Anilist (GraphQL) : recherche, fiches, listes utilisateur
 │   ├── babengas.php          # Intégration du microservice Babengas
-│   ├── syngas.php            # Intégration Syngas (base commune des mangathèques Lengas)
-│   ├── syngas_search_section.php # Section « Recherche Syngas » partagée (modales manga)
 │   ├── sidebar.php           # Menu latéral à icônes de l'administration
 │   ├── public-sidebar.php    # Menu latéral à icônes des pages publiques (accueil, statistiques, historique, personnalités)
 │   ├── public-profil-modal.php # Modale « Qui suis-je ? », partagée par les pages publiques ci-dessus
@@ -610,7 +548,6 @@ lengas/
 │       ├── integrity.php          # Vérification d'intégrité du site + infos serveur
 │       ├── cleanup.php            # Nettoyages (doublons, images orphelines, fichiers interdits)
 │       ├── mangaupdates_assoc.php # Association des fiches et des genres MangaUpdates
-│       ├── syngas.php             # Synchronisation Syngas (ciblage, envoi, réception)
 │       ├── babengas-helpers.php   # Helpers de l'outil Babengas
 │       ├── incomplete.php         # Séries incomplètes (tomes manquants)
 │       ├── coherence.php          # Vérification des mangas
@@ -638,4 +575,3 @@ lengas/
 - Icônes via [Iconify / Material Design Icons](https://iconify.design/)
 - Connexion SSO (facultative) via [Vestikan](https://git.crystalyx.net/Esenjin_Asakha/Vestikan)
 - Extension Docker (facultative) [Babengas](https://git.crystalyx.net/Esenjin_Asakha/Babengas)
-- Base commune des mangathèques Lengas : [Syngas](https://concepts.esenjin.xyz/syngas/)

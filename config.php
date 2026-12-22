@@ -34,29 +34,6 @@ if (PHP_VERSION_ID < LENGAS_MIN_PHP_VERSION_ID) {
     exit(1);
 }
 
-// Syngas — base commune des mangathèques Lengas (voir includes/syngas.php).
-// URL fixe, codée en dur : il n'existe qu'un seul Syngas, centralisé, ce
-// n'est pas un service auto-hébergé par chaque utilisateur comme Babengas ou
-// Vestikan.
-define('SYNGAS_API_URL', 'https://concepts.esenjin.xyz/syngas/api/v1');
-
-// Durée de vie du flag local "bannissement actif" (secondes) : au-delà, il
-// n'est plus considéré comme fiable tel quel — syngas_is_banned() force une
-// revérification réseau avant de répondre plutôt que de rester bloqué
-// indéfiniment sur un état qui daterait d'un incident ponctuel déjà résolu.
-define('SYNGAS_BAN_FLAG_TTL', 5 * 60);
-
-// Nombre maximum de soumissions en attente résolues à chaque chargement de
-// la page « Synchronisation Syngas » (voir syngas_resolve_tracked_submissions()
-// dans fonctions/tools/syngas.php). Depuis l'endpoint POST
-// /submissions/status-batch, tout le lot tient dans UN SEUL appel réseau
-// (voir includes/syngas.php, syngas_submission_status_batch()) — ce plafond
-// ne protège donc plus contre un aller-retour par soumission, mais reste
-// aligné sur la limite fixée côté serveur Syngas pour cet endpoint (200
-// identifiants par appel, voir api/v1/submissions/status_batch.php côté
-// Syngas) : au-delà, Syngas rejetterait l'appel entier (400 too_many_ids).
-define('SYNGAS_RESOLVE_BATCH_LIMIT', 200);
-
 // Chemin vers la base de données SQLite
 define('DB_FILE', 'bdd/lengas.db');
 
@@ -345,41 +322,6 @@ function init_db(PDO $pdo): void {
     } catch (Exception $e) { /* doublons préexistants : index non créé */ }
 
     // ──────────────────────────────────────────────────────────────────────────
-    // Intégration Syngas — base commune des mangathèques Lengas (Mangathèque
-    // uniquement, voir includes/syngas.php). Lien consultatif : aucun champ
-    // n'est verrouillé après liaison, l'utilisateur garde toujours la main.
-    // ──────────────────────────────────────────────────────────────────────────
-
-    // ── Colonne syngas_uid (identifiant de la fiche Syngas liée) ───────────────
-    // Vide = série non liée. Posé automatiquement (jamais saisi à la main), à
-    // la validation d'une correspondance (recherche Syngas) ou à la réception
-    // via l'outil de synchronisation.
-    try {
-        $pdo->exec("ALTER TABLE series ADD COLUMN syngas_uid TEXT NOT NULL DEFAULT ''");
-    } catch (Exception $e) { /* colonne déjà présente */ }
-
-    // ── Garde-fou anti-doublon sur l'identifiant Syngas ─────────────────────────
-    // Même principe exact que idx_series_anilist_id ci-dessus : index PARTIEL,
-    // ne contraint que les séries effectivement liées.
-    try {
-        $pdo->exec("
-            CREATE UNIQUE INDEX IF NOT EXISTS idx_series_syngas_uid
-            ON series(syngas_uid) WHERE syngas_uid <> ''
-        ");
-    } catch (Exception $e) { /* doublons préexistants : index non créé */ }
-
-    // ── Colonne syngas_volumes_count (nombre de tomes VF selon Syngas) ─────────
-    // Alimente coherence_reference_volumes() (section 6.4 du cahier des
-    // charges) SANS jamais écraser une donnée de la fiche série elle-même —
-    // simple cache local, rafraîchi uniquement à la recherche (section 4) ou
-    // à la réception (section 6.2), jamais interrogé à chaud dans une boucle
-    // de vérification. NULL = information non connue (jamais liée, ou pas
-    // encore de décompte fourni par Syngas pour cette série).
-    try {
-        $pdo->exec("ALTER TABLE series ADD COLUMN syngas_volumes_count INTEGER");
-    } catch (Exception $e) { /* colonne déjà présente */ }
-
-    // ──────────────────────────────────────────────────────────────────────────
     // « Personnalités » — fusion de author / publisher / other_contributors
     // ──────────────────────────────────────────────────────────────────────────
     // Remplace les trois anciens champs (un auteur unique, un éditeur unique,
@@ -526,7 +468,6 @@ function init_db(PDO $pdo): void {
         'cover_url'        => "TEXT NOT NULL DEFAULT ''", // couverture Anilist distante (animés, affichage seul)
         'mangaupdates_url' => "TEXT NOT NULL DEFAULT ''",
         'manganews_url'    => "TEXT NOT NULL DEFAULT ''",
-        'syngas_uid'       => "TEXT NOT NULL DEFAULT ''",
     ] as $__wl_col => $__wl_def) {
         try {
             $pdo->exec("ALTER TABLE wishlist ADD COLUMN {$__wl_col} {$__wl_def}");
@@ -557,23 +498,6 @@ function init_db(PDO $pdo): void {
             volumes      INTEGER,
             status_text  TEXT,
             timestamp    INTEGER NOT NULL
-        )
-    ");
-
-    // ── Soumissions Syngas en attente de résolution (section 6.1) ─────────────
-    // Une ligne par série envoyée via l'outil « Synchronisation Syngas » tant
-    // que le devenir (creee/fusionnee/rejetee) n'est pas connu. Permet à
-    // l'outil, une fois relancé, de résoudre automatiquement les soumissions
-    // déjà traitées côté Syngas (GET /submissions/{id}) sans que l'utilisateur
-    // ait à repasser par la « Recherche Syngas » pour chaque série. Purement
-    // un journal de suivi local : sa perte n'est jamais bloquante, elle ne
-    // fait que reporter la détection automatique (l'utilisateur retrouve
-    // toujours sa série via la recherche normale le cas échéant).
-    $pdo->exec("
-        CREATE TABLE IF NOT EXISTS syngas_submissions (
-            submission_id TEXT PRIMARY KEY,
-            series_id     TEXT NOT NULL,
-            created_at    INTEGER NOT NULL
         )
     ");
 
@@ -668,15 +592,6 @@ function init_db(PDO $pdo): void {
             'babengas_url'                  => '',
             'babengas_key'                  => '',
             'babengas_enabled'              => '0',
-            // ── Syngas (base commune des mangathèques Lengas) ──
-            // Pas d'option marche/arrêt (cf. includes/syngas.php) : la clé
-            // est auto-provisionnée au premier appel. Vide = pas encore
-            // provisionnée. 'syngas_banned' distingue un bannissement actif
-            // (403 { error: banned }) pour l'affichage du bandeau persistant.
-            'syngas_api_key'                => '',
-            'syngas_banned'                 => '0',
-            'syngas_banned_reason'          => '',
-            'syngas_banned_at'              => '0',
             // ── Vider le cache (outil « Vider le cache ») ──
             // Plancher minimum utilisé par asset_url() (includes/helpers.php)
             // pour le paramètre « ?v=... » des CSS/JS. 0 = jamais utilisé,
@@ -688,6 +603,29 @@ function init_db(PDO $pdo): void {
             $stmt->execute([$k, $v]);
         }
     }
+
+    // ── Migration : retrait de l'intégration Syngas (service arrêté) ───────────
+    // Purge ce que l'intégration avait laissé en base : index, colonnes, journal
+    // des soumissions et options (dont la clé d'API). Chaque étape est précédée
+    // d'une sonde : une fois la base nettoyée, plus rien n'est écrit. Sur un
+    // SQLite < 3.35, le DROP COLUMN échoue : les colonnes restent en place,
+    // inertes (plus aucune requête ne les lit ni ne les écrit).
+    foreach (['series' => ['syngas_uid', 'syngas_volumes_count'], 'wishlist' => ['syngas_uid']] as $__table => $__old_cols) {
+        try {
+            $__cols = array_column($pdo->query("PRAGMA table_info({$__table})")->fetchAll(), 'name');
+            foreach (array_intersect($__old_cols, $__cols) as $__old_col) {
+                // Un index portant sur la colonne empêcherait sa suppression.
+                $pdo->exec("DROP INDEX IF EXISTS idx_series_syngas_uid");
+                $pdo->exec("ALTER TABLE {$__table} DROP COLUMN {$__old_col}");
+            }
+        } catch (Exception $e) { /* SQLite trop ancien : colonnes laissées en place, inertes */ }
+    }
+    try {
+        $pdo->exec("DROP TABLE IF EXISTS syngas_submissions");
+        if ($pdo->query("SELECT 1 FROM options WHERE key GLOB 'syngas_*' LIMIT 1")->fetchColumn()) {
+            $pdo->exec("DELETE FROM options WHERE key GLOB 'syngas_*'");
+        }
+    } catch (Exception $e) { /* sans conséquence */ }
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
@@ -791,8 +729,7 @@ class SqliteSessionHandler implements SessionHandlerInterface, SessionUpdateTime
  * Nom de cookie et `path` propres à Lengas (voir lengas_session_base_path()
  * ci-dessous) : PHP nomme son cookie de session "PHPSESSID" par défaut, sans
  * distinction entre applications — si Lengas et une autre appli PHP tournent
- * sous le même domaine (ex. concepts.esenjin.xyz/lengas/ et
- * concepts.esenjin.xyz/syngas/, comme avec l'intégration Syngas), les deux
+ * sous le même domaine (chacune dans son sous-répertoire), les deux
  * se disputent alors LE MÊME cookie "PHPSESSID" sur tout le domaine : se
  * connecter à l'une déconnecte silencieusement l'autre, chacune écrasant le
  * cookie de l'autre avec son propre identifiant de session. Un nom de
@@ -973,9 +910,9 @@ function login_clear_failures(string $ip): void {
 // ──────────────────────────────────────────────────────────────────────────────
 // Le cookie de session est en SameSite=Lax, ce qui empêche déjà un autre site
 // d'envoyer un formulaire POST authentifié. Restaient deux angles :
-//   - les nombreux endpoints GET qui ÉCRIVENT (flux SSE d'import Anilist,
-//     d'envoi Syngas…) : une simple navigation de premier niveau depuis un
-//     autre site, avec le cookie Lax, suffisait à les déclencher ;
+//   - les nombreux endpoints GET qui ÉCRIVENT (flux SSE d'import
+//     Anilist…) : une simple navigation de premier niveau depuis un autre
+//     site, avec le cookie Lax, suffisait à les déclencher ;
 //   - les sous-domaines d'un même site (« same-site »), que Lax ne cloisonne
 //     pas.
 // lengas_request_site() qualifie la provenance de la requête à partir des en-
@@ -1154,10 +1091,6 @@ function load_data(): array {
             'read_elsewhere'         => (bool)($s['read_elsewhere'] ?? false),
             'reading_abandoned'      => (bool)($s['reading_abandoned'] ?? false),
             'rating'                 => $s['rating'] ?? '',
-            // ── Intégration Syngas (Mangathèque uniquement) ──────────────────
-            'syngas_uid'             => $s['syngas_uid'] ?? '',
-            'syngas_volumes_count'   => isset($s['syngas_volumes_count']) && $s['syngas_volumes_count'] !== null
-                                        ? (int)$s['syngas_volumes_count'] : null,
             // ── Champs animé (vides sur les mangas) ──────────────────────────
             'anilist_url'            => $s['anilist_url'] ?? '',
             'studios'                => $s['studios'] !== null && $s['studios'] !== ''
@@ -1211,8 +1144,8 @@ function load_data(): array {
 function upsert_series_row(array $series): void {
     $db = get_db();
     $stmt = $db->prepare("
-        INSERT INTO series (id, name, type, contributors, categories, genres, image, anilist_id, mature, favorite, status, mangaupdates_url, manganews_url, read_elsewhere, reading_abandoned, rating, syngas_uid, syngas_volumes_count, anilist_url, studios, anime_format, alt_titles, anilist_image, watching_abandoned, rewatch_count, rewatch_last_date, anilist_synced_at, episode_duration, reread_count, reread_last_date)
-        VALUES (:id,:name,:type,:contributors,:categories,:genres,:image,:anilist_id,:mature,:favorite,:status,:mangaupdates_url,:manganews_url,:read_elsewhere,:reading_abandoned,:rating,:syngas_uid,:syngas_volumes_count,:anilist_url,:studios,:anime_format,:alt_titles,:anilist_image,:watching_abandoned,:rewatch_count,:rewatch_last_date,:anilist_synced_at,:episode_duration,:reread_count,:reread_last_date)
+        INSERT INTO series (id, name, type, contributors, categories, genres, image, anilist_id, mature, favorite, status, mangaupdates_url, manganews_url, read_elsewhere, reading_abandoned, rating, anilist_url, studios, anime_format, alt_titles, anilist_image, watching_abandoned, rewatch_count, rewatch_last_date, anilist_synced_at, episode_duration, reread_count, reread_last_date)
+        VALUES (:id,:name,:type,:contributors,:categories,:genres,:image,:anilist_id,:mature,:favorite,:status,:mangaupdates_url,:manganews_url,:read_elsewhere,:reading_abandoned,:rating,:anilist_url,:studios,:anime_format,:alt_titles,:anilist_image,:watching_abandoned,:rewatch_count,:rewatch_last_date,:anilist_synced_at,:episode_duration,:reread_count,:reread_last_date)
         ON CONFLICT(id) DO UPDATE SET
             name=excluded.name, type=excluded.type,
             contributors=excluded.contributors, categories=excluded.categories,
@@ -1222,8 +1155,6 @@ function upsert_series_row(array $series): void {
             read_elsewhere=excluded.read_elsewhere,
             reading_abandoned=excluded.reading_abandoned,
             rating=excluded.rating,
-            syngas_uid=excluded.syngas_uid,
-            syngas_volumes_count=excluded.syngas_volumes_count,
             anilist_url=excluded.anilist_url, studios=excluded.studios,
             anime_format=excluded.anime_format, alt_titles=excluded.alt_titles,
             anilist_image=excluded.anilist_image,
@@ -1264,9 +1195,6 @@ function upsert_series_row(array $series): void {
         ':read_elsewhere'     => (int)($s['read_elsewhere'] ?? false),
         ':reading_abandoned'  => (int)($s['reading_abandoned'] ?? false),
         ':rating'             => $s['rating'] ?? '',
-        ':syngas_uid'         => $s['syngas_uid'] ?? '',
-        ':syngas_volumes_count' => isset($s['syngas_volumes_count']) && $s['syngas_volumes_count'] !== null
-                                    ? (int)$s['syngas_volumes_count'] : null,
         ':anilist_url'        => $s['anilist_url'] ?? '',
         ':studios'            => is_array($s['studios'] ?? null)
                                   ? implode(',', $s['studios'])

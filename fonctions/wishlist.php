@@ -6,9 +6,8 @@
 //   • un manga (type = 'manga') : fiche « légère » mais complète — nom, liste
 //     de contributeurs (même format que series.contributors : tous rôles,
 //     plusieurs lignes possibles), vignette locale facultative, URL
-//     MangaUpdates, URL Manga News et identifiant Syngas facultatifs. Tout
-//     est repris tel quel au passage en collection (modale d'ajout
-//     préremplie, vignette comprise) ;
+//     MangaUpdates et URL Manga News facultatives. Tout est repris tel quel
+//     au passage en collection (modale d'ajout préremplie, vignette comprise) ;
 //   • un animé (type = 'anime') : `studio` remplace `author` (pas d'éditeur),
 //     et un `anilist_id` est mémorisé dès que l'utilisateur a choisi une fiche
 //     Anilist (recherche par titre ou par identifiant). Ce champ est ce qui
@@ -34,10 +33,6 @@
 // par virgule), recalculés à chaque écriture, que le tri, la recherche,
 // l'export Anilist et le nettoyage des doublons lisent sans modification.
 // ────────────────────────────────────────────────────────────────────────────
-
-// Motif d'un identifiant Syngas (UUID v4), même règle que
-// assets/js/admin/syngas-search.js (SYNGAS_UUID_PATTERN).
-const WISHLIST_SYNGAS_UID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
 
 // ── Contributeurs ────────────────────────────────────────────────────────────
 
@@ -249,14 +244,13 @@ function wishlist_anime_backfill(array $wishlist, array $skip_ids = [], int $lim
     ];
 }
 
-// ── Liens externes (MangaUpdates, Manga News, Syngas) ────────────────────────
+// ── Liens externes (MangaUpdates, Manga News) ────────────────────────────────
 
-// Valide et normalise les trois liens facultatifs d'une entrée manga.
-// Retour : ['ok' => bool, 'message' => string, 'values' => [mu, mn, syngas]]
-function wishlist_validate_links(string $mangaupdates_url, string $manganews_url, string $syngas_uid): array {
+// Valide et normalise les deux liens facultatifs d'une entrée manga.
+// Retour : ['ok' => bool, 'message' => string, 'values' => [mu, mn]]
+function wishlist_validate_links(string $mangaupdates_url, string $manganews_url): array {
     $mangaupdates_url = trim($mangaupdates_url);
     $manganews_url    = trim($manganews_url);
-    $syngas_uid       = strtolower(trim($syngas_uid));
 
     if ($mangaupdates_url !== '') {
         $clean = function_exists('mangaupdates_sanitize_url')
@@ -276,11 +270,7 @@ function wishlist_validate_links(string $mangaupdates_url, string $manganews_url
         $manganews_url = $norm;
     }
 
-    if ($syngas_uid !== '' && !preg_match(WISHLIST_SYNGAS_UID_PATTERN, $syngas_uid)) {
-        return ['ok' => false, 'message' => 'Identifiant Syngas invalide (attendu : un identifiant de la forme xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx).', 'values' => []];
-    }
-
-    return ['ok' => true, 'message' => '', 'values' => [$mangaupdates_url, $manganews_url, $syngas_uid]];
+    return ['ok' => true, 'message' => '', 'values' => [$mangaupdates_url, $manganews_url]];
 }
 
 // ── Lecture / écriture ───────────────────────────────────────────────────────
@@ -306,7 +296,6 @@ function wishlist_build_item(array $r): array {
         'cover_url'        => wishlist_sanitize_cover_url($r['cover_url'] ?? ''),
         'mangaupdates_url' => $type === 'manga' ? (string)($r['mangaupdates_url'] ?? '') : '',
         'manganews_url'    => $type === 'manga' ? (string)($r['manganews_url'] ?? '') : '',
-        'syngas_uid'       => $type === 'manga' ? (string)($r['syngas_uid'] ?? '') : '',
     ];
     // Champ calculé, jamais écrit en base (cf. save_wishlist()).
     $item['thumb'] = wishlist_item_thumbnail($item);
@@ -336,14 +325,13 @@ function wishlist_row_params(array $item): array {
         wishlist_sanitize_cover_url($item['cover_url'] ?? ''),
         $type === 'manga' ? (string)($item['mangaupdates_url'] ?? '') : '',
         $type === 'manga' ? (string)($item['manganews_url'] ?? '') : '',
-        $type === 'manga' ? (string)($item['syngas_uid'] ?? '') : '',
     ];
 }
 
 const WISHLIST_INSERT_SQL = "
     INSERT INTO wishlist (name, type, author, publisher, studio, anilist_id,
-                          contributors, image, cover_url, mangaupdates_url, manganews_url, syngas_uid)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                          contributors, image, cover_url, mangaupdates_url, manganews_url)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ";
 
 // Sauvegarder la liste d'envies (remplacement complet)
@@ -403,8 +391,8 @@ function wishlist_manga_name_exists(array $wishlist, string $name, ?int $exclude
 // ou par identifiant) — jamais saisi librement.
 //
 // $extra (facultatif) : contributors, image (chemin local déjà téléversé),
-// cover_url (animés), mangaupdates_url, manganews_url, syngas_uid (mangas —
-// déjà validés par wishlist_validate_links() côté appelant).
+// cover_url (animés), mangaupdates_url, manganews_url (mangas — déjà
+// validés par wishlist_validate_links() côté appelant).
 //
 // Anti-doublon : par anilist_id si l'entrée en a un (un animé ne se
 // dédoublonne pas sur un nom, qui peut varier d'une fiche à l'autre), sinon
@@ -469,7 +457,6 @@ function add_to_wishlist(
         'cover_url'        => (string)($extra['cover_url'] ?? ''),
         'mangaupdates_url' => (string)($extra['mangaupdates_url'] ?? ''),
         'manganews_url'    => (string)($extra['manganews_url'] ?? ''),
-        'syngas_uid'       => (string)($extra['syngas_uid'] ?? ''),
     ]);
 
     get_db()->prepare(WISHLIST_INSERT_SQL)->execute(wishlist_row_params($item));
@@ -521,14 +508,13 @@ function edit_wishlist_item(array $wishlist, int $index, string $name, string $a
         'contributors'     => $contributors,
         'mangaupdates_url' => $wishlist[$index]['mangaupdates_url'] ?? '',
         'manganews_url'    => $wishlist[$index]['manganews_url'] ?? '',
-        'syngas_uid'       => $wishlist[$index]['syngas_uid'] ?? '',
     ]);
 }
 
 // Créer ($index = null) ou mettre à jour une fiche manga complète de la liste
 // d'envies (modale « Fiche de la liste d'envies »).
 //
-// $fields : name, contributors, mangaupdates_url, manganews_url, syngas_uid
+// $fields : name, contributors, mangaupdates_url, manganews_url
 // (déjà validés par wishlist_validate_links()), new_image (chemin local
 // fraîchement téléversé, ou null), remove_image (bool).
 //
@@ -559,7 +545,6 @@ function save_wishlist_manga_entry(array $wishlist, ?int $index, array $fields):
         'contributors'     => $contributors,
         'mangaupdates_url' => (string)($fields['mangaupdates_url'] ?? ''),
         'manganews_url'    => (string)($fields['manganews_url'] ?? ''),
-        'syngas_uid'       => (string)($fields['syngas_uid'] ?? ''),
     ];
 
     // ── Création ──
@@ -594,16 +579,15 @@ function save_wishlist_manga_entry(array $wishlist, ?int $index, array $fields):
         'image'            => $image,
         'mangaupdates_url' => $extra['mangaupdates_url'],
         'manganews_url'    => $extra['manganews_url'],
-        'syngas_uid'       => $extra['syngas_uid'],
     ]);
     $p = wishlist_row_params($item);
 
     get_db()->prepare("
         UPDATE wishlist
            SET name = ?, author = ?, publisher = ?, contributors = ?, image = ?,
-               mangaupdates_url = ?, manganews_url = ?, syngas_uid = ?
+               mangaupdates_url = ?, manganews_url = ?
          WHERE id = ?
-    ")->execute([$p[0], $p[2], $p[3], $p[6], $p[7], $p[9], $p[10], $p[11], $db_id]);
+    ")->execute([$p[0], $p[2], $p[3], $p[6], $p[7], $p[9], $p[10], $db_id]);
 
     if ($old_image !== '' && $old_image !== $image) {
         wishlist_delete_local_image($old_image);
@@ -726,8 +710,7 @@ function add_from_wishlist(array $data, array $wishlist, int $index): array {
 // cascade) et une entrée équivalente est créée dans la liste d'envies,
 // préremplie avec tout ce qui était déjà connu plutôt que de repartir d'une
 // fiche vide à ressaisir :
-//   • manga : tous les contributeurs, URL MangaUpdates / Manga News,
-//     identifiant Syngas ;
+//   • manga : tous les contributeurs, URL MangaUpdates / Manga News ;
 //   • animé : studio et identifiant Anilist ;
 //   • dans les deux cas, la vignette affichée est COPIÉE (avant la
 //     suppression de la série) pour rester visible dans la liste d'envies.
@@ -768,7 +751,6 @@ function move_series_to_wishlist(array $data, array $wishlist, string $series_id
             'contributors'     => $contributors,
             'mangaupdates_url' => (string)($series['mangaupdates_url'] ?? ''),
             'manganews_url'    => (string)($series['manganews_url'] ?? ''),
-            'syngas_uid'       => (string)($series['syngas_uid'] ?? ''),
         ];
     }
 
@@ -849,8 +831,7 @@ function add_series_from_wishlist(array $data, array $wishlist, int $index, arra
         $series_fields['reading_abandoned'],
         $series_fields['rating'],
         'manga',
-        $series_fields['reread_count'],
-        $series_fields['syngas_uid'] ?? ''
+        $series_fields['reread_count']
     );
 
     if (!$result['success']) {

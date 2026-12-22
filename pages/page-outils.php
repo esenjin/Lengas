@@ -85,15 +85,6 @@ $tools = [
         'section'     => 'manga',
     ],
     [
-        'icon'        => 'cloud-sync-outline',
-        'name'        => 'Synchronisation Syngas',
-        'description' => "Envoyez et récupérez des fiches avec la base commune des mangathèques Lengas.",
-        'href'        => 'outils/outil-syngas.php',
-        'visible'     => true,
-        'color'       => 'pink',
-        'section'     => 'manga',
-    ],
-    [
         'icon'        => 'sync',
         'name'        => 'Synchronisation via Anilist',
         'description' => "Tient à jour les épisodes et le statut de diffusion des séries animées en cours.",

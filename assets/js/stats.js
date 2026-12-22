@@ -1238,7 +1238,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 // Échappement HTML des libellés insérés dans les infobulles des graphiques
 // (genres, contributeurs, studios… éventuellement issus de sources externes
-// comme Anilist ou Syngas).
+// comme Anilist).
 function statsEscape(str) {
     return String(str ?? '').replace(/[&<>"']/g, c => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
