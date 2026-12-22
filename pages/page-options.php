@@ -22,6 +22,7 @@ require 'fonctions/options.php';
 require 'includes/custom_icons.php';
 require 'includes/themes.php';
 require_once 'includes/opengraph.php';
+require_once 'includes/page_toc.php';
 require_once 'vestikan/vestikan.php';
 // Formats Anilist (anilist_format_keys/anilist_format_label) et réglages de
 // statistiques Animethèque (stats_get_anime_settings) : nécessaires pour la
@@ -318,7 +319,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_options'])) {
         <?php unset($_SESSION['success_message']); ?>
     <?php endif; ?>
 
-    <main class="page-main">
+    <main class="page-main page-main--toc">
         <div class="page-header">
             <h1>Options</h1>
             <p class="page-subtitle">Personnalisez votre site et sa configuration.</p>
@@ -339,10 +340,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_options'])) {
             <a href="<?= URL_GITEA ?>" target="_blank">Accéder au dépôt Gitéa</a>.
         </p>
 
+        <div class="page-toc-layout">
         <div class="options-page-form">
             <form id="options-form" method="post" enctype="multipart/form-data">
 
-                <h3 class="options-section-title">Titres et descriptions</h3>
+                <h3 class="options-section-title" id="titres">Titres et descriptions</h3>
 
                 <label for="site-name">Nom du site</label>
                 <input type="text" name="site_name" id="site-name" placeholder="Nom du site" value="<?= htmlspecialchars($options['site_name']) ?>" required>
@@ -365,7 +367,44 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_options'])) {
 
                 <p class="hint">Le pseudo de l'admin (utilisé pour créditer les critiques) se règle désormais depuis la page <a href="page-profil.php">Profil</a>.</p>
 
-                <h3 class="options-section-title">Liens personnalisés</h3>
+                <!-- ══ VIGNETTE ══════════════════════════════════════════ -->
+                <h3 class="options-section-title" id="vignette">Vignette</h3>
+
+                <div class="form-group">
+                    <label for="default_logo">Remplacer la vignette par défaut :</label>
+                    <input type="file" id="default_logo" name="default_logo" accept="image/png">
+                    <p class="hint">L'image téléversée remplacera le fichier logo.png actuel (PNG obligatoire). Cette vignette est <strong>partagée</strong> entre la Mangathèque et l'Animethèque : elle sert de repli final pour les deux collections (après la vignette personnalisée d'une série, et, côté animés, après la vignette Anilist).</p>
+                    <p class="hint">Vignette par défaut actuelle :</p>
+                    <?php if (file_exists('assets/img/logo.png')): ?>
+                        <div>
+                            <img src="../assets/img/logo.png?v=<?= time() ?>" alt="Logo actuel" style="max-width: 100px; max-height: 100px;">
+                        </div>
+                    <?php endif; ?>
+                </div>
+
+                <!-- ══ THÈMES ════════════════════════════════════════════ -->
+                <h3 class="options-section-title" id="themes">Thèmes</h3>
+                <p class="hint">Choisissez l'apparence du site. Le thème « Sombre » est appliqué par défaut. Pour ajouter un thème personnalisé, déposez un fichier <code>assets/css/_variables-&lt;nom&gt;.css</code> : il apparaîtra automatiquement dans cette liste.</p>
+
+                <?php
+                $themes_list  = list_themes();
+                $current_theme = current_theme_key($options);
+                ?>
+                <label for="theme-select">Thème du site</label>
+                <select name="theme" id="theme-select" class="theme-select">
+                    <?php foreach ($themes_list as $__t): ?>
+                        <option value="<?= htmlspecialchars($__t['key']) ?>" <?= $current_theme === $__t['key'] ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($__t['label']) ?><?= $__t['custom'] ? ' — personnalisé' : ' — de base' ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+                <p class="hint">
+                    Les thèmes marqués « de base » sont fournis avec Lengas
+                    (<code>_variables.css</code> et <code>_variables-light.css</code>) ;
+                    ceux marqués « personnalisé » proviennent de vos propres fichiers.
+                </p>
+
+                <h3 class="options-section-title" id="liens">Liens personnalisés</h3>
                 <p class="hint">Ces liens apparaissent dans le menu latéral des pages publiques (accueil et statistiques). Vous pouvez en ajouter autant que souhaité ; choisissez une icône et une couleur pour chacun. Un lien sans nom ou sans URL est ignoré.</p>
 
                 <?php
@@ -432,8 +471,49 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_options'])) {
                     <?php $render_custom_link(['name' => '', 'url' => '', 'icon' => 'link', 'color' => custom_link_default_color()], true); ?>
                 </template>
 
+                <!-- ══ VISIBILITÉ ════════════════════════════════════════ -->
+                <?php
+                // Fragment de rendu d'un bloc de visibilité pour une collection.
+                // $suffix = '' (Mangathèque, clés historiques) ou '_anime' (Animethèque).
+                $render_visibility_block = function (string $type, string $suffix) use ($options): void {
+                    $collection = type_vocab($type, 'collection'); // "Mangathèque" / "Animethèque"
+                    $__private = !empty($options['private_mode' . $suffix]);
+                    $__mature  = !empty($options['hide_mature' . $suffix]);
+                    $__reviews = !empty($options['hide_reviews' . $suffix]);
+                    ?>
+                    <h4 class="options-subsection-title"><?= htmlspecialchars($collection) ?></h4>
+
+                    <label>
+                        <input type="checkbox" name="private_mode<?= $suffix ?>" <?= $__private ? 'checked' : '' ?>> Mode privé
+                    </label>
+                    <p class="hint">La <?= htmlspecialchars($collection) ?> ne sera pas visible publiquement : le bouton reste dans le menu, mais son contenu est entièrement masqué (aucun décompte).</p>
+
+                    <label>
+                        <input type="checkbox" name="hide_mature<?= $suffix ?>" <?= $__mature ? 'checked' : '' ?>> Masquer les séries matures
+                    </label>
+                    <p class="hint">Les séries matures de la <?= htmlspecialchars($collection) ?> ne seront pas visibles au public.</p>
+
+                    <label>
+                        <input type="checkbox" name="hide_reviews<?= $suffix ?>" <?= $__reviews ? 'checked' : '' ?>> Cacher les critiques
+                    </label>
+                    <p class="hint">Les critiques de la <?= htmlspecialchars($collection) ?> ne seront pas visibles au public.</p>
+                    <?php
+                };
+                ?>
+                <h3 class="options-section-title" id="visibilite">Visibilité</h3>
+                <p class="hint">Chaque collection a ses propres réglages de visibilité, entièrement indépendants l'un de l'autre.</p>
+
+                <?php $render_visibility_block('manga', ''); ?>
+                <?php $render_visibility_block('anime', '_anime'); ?>
+
+                <h4 class="options-subsection-title">Historique</h4>
+                <label>
+                    <input type="checkbox" name="hide_history" <?= !empty($options['hide_history']) ? 'checked' : '' ?>> Cacher la page « Historique »
+                </label>
+                <p class="hint">La page <code>historique.php</code>, qui liste jour après jour les tomes lus et épisodes vus (Mangathèque et Animethèque confondues), ne sera pas accessible publiquement. Son lien disparaît aussi du menu latéral public.</p>
+
                 <!-- ══ STATISTIQUES ══════════════════════════════════════ -->
-                <h3 class="options-section-title">Statistiques</h3>
+                <h3 class="options-section-title" id="stats-manga">Statistiques (Mangathèque)</h3>
                 <p class="hint">Réglez le temps de lecture moyen et la valeur moyenne d'un tome, par catégorie. Ces valeurs alimentent la page de statistiques (temps de lecture et valeur de la collection).</p>
 
                 <?php
@@ -496,7 +576,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_options'])) {
                 <?php endif; ?>
 
                 <!-- ══ STATISTIQUES — ANIMETHÈQUE ═══════════════════════════ -->
-                <h3 class="options-section-title">Statistiques (Animethèque)</h3>
+                <h3 class="options-section-title" id="stats-anime">Statistiques (Animethèque)</h3>
                 <p class="hint">Réglez la durée moyenne d'un épisode (en minutes), par format Anilist. Ces valeurs alimentent le temps de visionnage de la page de statistiques ; elles ne servent que si la durée réelle de l'épisode n'est pas connue d'Anilist. Pas de notion de prix côté animés (cf. bloc 13).</p>
 
                 <?php
@@ -536,7 +616,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_options'])) {
                 <p class="hint">Laissez un champ vide pour utiliser la valeur par défaut. Un épisode dont la durée réelle est connue via Anilist n'utilise jamais ces réglages.</p>
 
                 <!-- ══ SYNCHRONISATION ANILIST ═══════════════════════════ -->
-                <h3 class="options-section-title">Synchronisation Anilist</h3>
+                <h3 class="options-section-title" id="anilist">Synchronisation Anilist</h3>
                 <p class="hint">Réglez la fréquence à laquelle les séries animées en cours (diffusion <strong>et</strong> visionnage) sont vérifiées automatiquement auprès d'Anilist, ainsi que le délai avant une nouvelle tentative en cas d'échec de l'API. Des valeurs plus hautes réduisent la pression sur l'API d'Anilist ; des valeurs plus basses raccourcissent le délai avant qu'un nouvel épisode diffusé n'apparaisse dans votre collection.</p>
 
                 <?php
@@ -556,86 +636,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_options'])) {
                 </div>
                 <p class="hint">Bornes : 1h à 72h pour la vérification, 30min à 24h pour le nouvel essai après échec. Le délai de nouvel essai reste toujours inférieur ou égal au délai de vérification, quelle que soit la saisie.</p>
 
-                <!-- ══ VIGNETTE ══════════════════════════════════════════ -->
-                <h3 class="options-section-title">Vignette</h3>
-
-                <div class="form-group">
-                    <label for="default_logo">Remplacer la vignette par défaut :</label>
-                    <input type="file" id="default_logo" name="default_logo" accept="image/png">
-                    <p class="hint">L'image téléversée remplacera le fichier logo.png actuel (PNG obligatoire). Cette vignette est <strong>partagée</strong> entre la Mangathèque et l'Animethèque : elle sert de repli final pour les deux collections (après la vignette personnalisée d'une série, et, côté animés, après la vignette Anilist).</p>
-                    <p class="hint">Vignette par défaut actuelle :</p>
-                    <?php if (file_exists('assets/img/logo.png')): ?>
-                        <div>
-                            <img src="../assets/img/logo.png?v=<?= time() ?>" alt="Logo actuel" style="max-width: 100px; max-height: 100px;">
-                        </div>
-                    <?php endif; ?>
-                </div>
-
-                <!-- ══ THÈMES ════════════════════════════════════════════ -->
-                <h3 class="options-section-title">Thèmes</h3>
-                <p class="hint">Choisissez l'apparence du site. Le thème « Sombre » est appliqué par défaut. Pour ajouter un thème personnalisé, déposez un fichier <code>assets/css/_variables-&lt;nom&gt;.css</code> : il apparaîtra automatiquement dans cette liste.</p>
-
-                <?php
-                $themes_list  = list_themes();
-                $current_theme = current_theme_key($options);
-                ?>
-                <label for="theme-select">Thème du site</label>
-                <select name="theme" id="theme-select" class="theme-select">
-                    <?php foreach ($themes_list as $__t): ?>
-                        <option value="<?= htmlspecialchars($__t['key']) ?>" <?= $current_theme === $__t['key'] ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($__t['label']) ?><?= $__t['custom'] ? ' — personnalisé' : ' — de base' ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-                <p class="hint">
-                    Les thèmes marqués « de base » sont fournis avec Lengas
-                    (<code>_variables.css</code> et <code>_variables-light.css</code>) ;
-                    ceux marqués « personnalisé » proviennent de vos propres fichiers.
-                </p>
-
-                <!-- ══ VISIBILITÉ ════════════════════════════════════════ -->
-                <?php
-                // Fragment de rendu d'un bloc de visibilité pour une collection.
-                // $suffix = '' (Mangathèque, clés historiques) ou '_anime' (Animethèque).
-                $render_visibility_block = function (string $type, string $suffix) use ($options): void {
-                    $collection = type_vocab($type, 'collection'); // "Mangathèque" / "Animethèque"
-                    $__private = !empty($options['private_mode' . $suffix]);
-                    $__mature  = !empty($options['hide_mature' . $suffix]);
-                    $__reviews = !empty($options['hide_reviews' . $suffix]);
-                    ?>
-                    <h4 class="options-subsection-title"><?= htmlspecialchars($collection) ?></h4>
-
-                    <label>
-                        <input type="checkbox" name="private_mode<?= $suffix ?>" <?= $__private ? 'checked' : '' ?>> Mode privé
-                    </label>
-                    <p class="hint">La <?= htmlspecialchars($collection) ?> ne sera pas visible publiquement : le bouton reste dans le menu, mais son contenu est entièrement masqué (aucun décompte).</p>
-
-                    <label>
-                        <input type="checkbox" name="hide_mature<?= $suffix ?>" <?= $__mature ? 'checked' : '' ?>> Masquer les séries matures
-                    </label>
-                    <p class="hint">Les séries matures de la <?= htmlspecialchars($collection) ?> ne seront pas visibles au public.</p>
-
-                    <label>
-                        <input type="checkbox" name="hide_reviews<?= $suffix ?>" <?= $__reviews ? 'checked' : '' ?>> Cacher les critiques
-                    </label>
-                    <p class="hint">Les critiques de la <?= htmlspecialchars($collection) ?> ne seront pas visibles au public.</p>
-                    <?php
-                };
-                ?>
-                <h3 class="options-section-title">Visibilité</h3>
-                <p class="hint">Chaque collection a ses propres réglages de visibilité, entièrement indépendants l'un de l'autre.</p>
-
-                <?php $render_visibility_block('manga', ''); ?>
-                <?php $render_visibility_block('anime', '_anime'); ?>
-
-                <h4 class="options-subsection-title">Historique</h4>
-                <label>
-                    <input type="checkbox" name="hide_history" <?= !empty($options['hide_history']) ? 'checked' : '' ?>> Cacher la page « Historique »
-                </label>
-                <p class="hint">La page <code>historique.php</code>, qui liste jour après jour les tomes lus et épisodes vus (Mangathèque et Animethèque confondues), ne sera pas accessible publiquement. Son lien disparaît aussi du menu latéral public.</p>
-
                 <!-- ══ BABENGAS ══════════════════════════════════════════ -->
-                <h3 class="options-section-title">Babengas (Manga News)</h3>
+                <h3 class="options-section-title" id="babengas">Babengas (Manga News)</h3>
                 <p class="hint">
                     Babengas est un microservice à héberger chez vous (Docker, IP résidentielle)
                     qui interroge Manga News pour connaître le nombre de tomes <strong>réellement
@@ -673,7 +675,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_options'])) {
                 <?php endif; ?>
 
                 <!-- ══ MOT DE PASSE ══════════════════════════════════════ -->
-                <h3 class="options-section-title">Mot de passe</h3>
+                <h3 class="options-section-title" id="mot-de-passe">Mot de passe</h3>
 
                 <label for="admin-password">Mot de passe admin</label>
                 <input type="password" name="admin_password" id="admin-password" placeholder="Mot de passe admin">
@@ -687,6 +689,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_options'])) {
 
                 <button type="submit" name="update_options" class="button button-opt">Mettre à jour</button>
             </form>
+        </div>
+        <?php render_page_toc([
+            'Site' => [
+                'titres'   => 'Titres et descriptions',
+                'vignette' => 'Vignette',
+                'themes'   => 'Thèmes',
+                'liens'    => 'Liens personnalisés',
+            ],
+            'Collections' => [
+                'visibilite'  => 'Visibilité',
+                'stats-manga' => 'Statistiques (Mangathèque)',
+                'stats-anime' => 'Statistiques (Animethèque)',
+            ],
+            'Services' => [
+                'anilist'  => 'Synchronisation Anilist',
+                'babengas' => 'Babengas (Manga News)',
+            ],
+            'Sécurité' => [
+                'mot-de-passe' => 'Mot de passe',
+            ],
+        ], 'options-form', 'update_options'); ?>
         </div>
     </main>
 
@@ -737,6 +760,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_options'])) {
     </div>
 
     <button id="back-to-top" title="Retour en haut">↑</button>
+
+    <?= asset_js_tag('assets/js/admin/page-toc.js') ?>
 
     <script>
     // Bouton « Retour en haut »

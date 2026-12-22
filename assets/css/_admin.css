@@ -793,6 +793,11 @@
     color: var(--success-color);
 }
 
+/* Titres alternatifs : un par ligne, ils peuvent contenir des virgules */
+.anilist-recheck-title {
+    flex-basis: 100%;
+}
+
 .anilist-recheck-diff-note {
     display: block;
     margin-top: 2px;

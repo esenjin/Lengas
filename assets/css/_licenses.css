@@ -68,7 +68,7 @@
     margin: 0;
     font-size: 1rem;
     font-weight: 600;
-    color: var(--series-title-color);
+    color: var(--sidebar-section-brown);
     word-break: break-word;
 }
 .license-card-count {
@@ -179,6 +179,8 @@
     padding: 6px 10px;
     min-width: 0;
 }
+/* Préfixé : la règle générale des champs texte l'emporterait sinon. */
+#license-detail-modal .license-detail-name-input { color: var(--sidebar-section-brown); }
 .license-detail-name-input:hover {
     border-color: var(--input-border);
 }

@@ -81,15 +81,20 @@
     function renderSeriesBlock(entry) {
         const diffRows = (entry.diffs || []).map(renderDiffRow).join('');
 
+        // Un titre par ligne : ils peuvent contenir des virgules
+        const newTitles = entry.new_alt_titles || [];
+        const fragments = entry.title_fragments || [];
+        const hasTitles = newTitles.length > 0 || fragments.length > 0;
         let altTitlesRow = '';
-        if (entry.new_alt_titles && entry.new_alt_titles.length) {
+        if (hasTitles) {
             altTitlesRow = `
                 <li class="anilist-recheck-diff">
                     <label>
                         <input type="checkbox" class="anilist-recheck-alt-titles-cb" checked>
-                        <span class="anilist-recheck-diff-label">Nouveaux titres alternatifs</span>
+                        <span class="anilist-recheck-diff-label">Titres alternatifs</span>
                         <span class="anilist-recheck-diff-values">
-                            <span class="anilist-recheck-diff-after">${esc(entry.new_alt_titles.join(', '))}</span>
+                            ${newTitles.map(t => `<span class="anilist-recheck-title anilist-recheck-diff-after">+ ${esc(t)}</span>`).join('')}
+                            ${fragments.map(t => `<span class="anilist-recheck-title anilist-recheck-diff-before">− ${esc(t)}</span>`).join('')}
                         </span>
                     </label>
                 </li>`;
@@ -103,7 +108,7 @@
             <details class="anilist-recheck-series" data-series-id="${esc(entry.series_id)}" open>
                 <summary>
                     <span class="anilist-recheck-series-name">${esc(entry.name)}</span>
-                    <span class="summary-badge">${(entry.diffs || []).filter(d => !d.info_only).length + (entry.new_alt_titles && entry.new_alt_titles.length ? 1 : 0)}</span>
+                    <span class="summary-badge">${(entry.diffs || []).filter(d => !d.info_only).length + (hasTitles ? 1 : 0)}</span>
                     ${linkBtn}
                 </summary>
                 <ul class="anilist-recheck-diff-list">

@@ -1312,10 +1312,9 @@ $move_candidates = array_map(function ($s) {
                     <div class="wishlist-card-main">
                     <div class="wishlist-card-body">
                         <div class="wishlist-card-top">
-                            ${typeDef ? `<span class="wishlist-card-type">${htmlEscape(typeDef.label)}</span>` : ''}
+                            <h3 class="wishlist-card-title series-name--${isAnime ? 'anime' : 'manga'}">${htmlEscape(item.name)}</h3>
                             ${links.length ? `<div class="wishlist-card-links">${links.join('')}</div>` : ''}
                         </div>
-                        <h3 class="wishlist-card-title">${htmlEscape(item.name)}</h3>
                         <p class="wishlist-card-meta">${meta ? htmlEscape(meta) : `<em>${isAnime ? 'studio non annoncé' : 'auteur inconnu'}</em>`}</p>
                     </div>
                     <div class="wishlist-card-actions">
@@ -1447,13 +1446,9 @@ $move_candidates = array_map(function ($s) {
                 resultsBox.innerHTML = '';
                 searchInput.hidden = true;
 
-                const typeDef = (window.seriesTypes && window.seriesTypes[item.type || 'manga']) || null;
-                const typeBadge = typeDef
-                    ? `<span class="suggestion-type-badge wishlist-type-badge" style="--type-color:${typeDef.color}">${htmlEscape(typeDef.label)}</span>`
-                    : '';
-
                 selectedThumb.src = item.thumb ? ('../' + item.thumb) : '../assets/img/logo.png';
-                selectedName.innerHTML = htmlEscape(item.name) + ' ' + typeBadge;
+                selectedName.textContent = item.name;
+                selectedName.className = 'wishlist-move-selected-name series-name--' + (item.type || 'manga');
                 selectedMeta.textContent = item.meta || '';
                 selectedWrap.hidden = false;
                 confirmBtn.disabled = false;
@@ -1488,16 +1483,12 @@ $move_candidates = array_map(function ($s) {
                 }
                 resultsBox.innerHTML = '';
                 matches.forEach(c => {
-                    const typeDef = (window.seriesTypes && window.seriesTypes[c.type || 'manga']) || null;
-                    const typeBadge = typeDef
-                        ? `<span class="suggestion-type-badge wishlist-type-badge" style="--type-color:${typeDef.color}">${htmlEscape(typeDef.label)}</span>`
-                        : '';
                     const row = document.createElement('div');
                     row.className = 'wishlist-move-result-row';
                     const thumb = c.thumb ? ('../' + c.thumb) : '../assets/img/logo.png';
                     row.innerHTML = `
                         <img class="wishlist-move-result-thumb" src="${htmlEscape(thumb)}" alt="" loading="lazy">
-                        <span>${htmlEscape(c.name)} ${typeBadge}</span>
+                        <span class="series-name--${htmlEscape(c.type || 'manga')}">${htmlEscape(c.name)}</span>
                     `;
                     row.addEventListener('click', () => selectSeries(c));
                     resultsBox.appendChild(row);

@@ -171,10 +171,9 @@ $eligible = array_map(function ($s) {
                            placeholder="Choisir une série…" autocomplete="off">
                     <div class="series-results" id="review-series-results">
                         <?php foreach ($eligible as $s): ?>
-                            <div data-id="<?= htmlspecialchars($s['id']) ?>" data-type="<?= htmlspecialchars($s['type']) ?>">
+                            <div class="series-name--<?= htmlspecialchars($s['type']) ?>" data-id="<?= htmlspecialchars($s['id']) ?>" data-type="<?= htmlspecialchars($s['type']) ?>">
                                 <?= htmlspecialchars($s['name']) ?>
                                 <span class="review-series-author"><?= htmlspecialchars($s['author']) ?></span>
-                                <span class="suggestion-type-badge review-series-type-badge" style="--type-color: <?= htmlspecialchars(type_color($s['type'])) ?>"><?= htmlspecialchars(type_label($s['type'])) ?></span>
                             </div>
                         <?php endforeach; ?>
                     </div>

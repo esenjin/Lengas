@@ -323,11 +323,7 @@ function setupMultiAutocomplete(inputId, fields) {
     suggestionsList.className = 'autocomplete-suggestions';
     container.appendChild(suggestionsList);
 
-    // Idem : seule la barre de recherche principale traverse les collections.
-    const isMainSearch = (inputId === 'search-all');
-    const fetchOpts = isMainSearch
-        ? { withTypes: true }
-        : { restrictType: currentViewType() };
+    const fetchOpts = { restrictType: currentViewType() };
 
     function getLastTerm(value) {
         const parts = value.split(',').map(part => part.trim());
@@ -339,7 +335,6 @@ function setupMultiAutocomplete(inputId, fields) {
         parts[parts.length - 1] = item.value;
         input.value = parts.join(', ');
         suggestionsList.style.display = 'none';
-        if (isMainSearch) handleMainSearchSelection(item, input);
     }
 
     input.addEventListener('input', async function() {
@@ -364,7 +359,7 @@ function setupMultiAutocomplete(inputId, fields) {
             if (filteredSuggestions.length > 0) {
                 filteredSuggestions.forEach(item => {
                     suggestionsList.appendChild(
-                        buildSuggestionItem(item, isMainSearch, selectSuggestion)
+                        buildSuggestionItem(item, false, selectSuggestion)
                     );
                 });
                 suggestionsList.style.display = 'block';
@@ -393,7 +388,8 @@ function triggerMainSearch(input) {
     // Tente de soumettre le formulaire parent (.filters form)
     const form = input.closest('form') || document.querySelector('.filters form');
     if (form) {
-        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        // Un événement « submit » fabriqué à la main n'envoie pas le formulaire
+        form.requestSubmit();
     }
 }
 
@@ -417,4 +413,6 @@ setupMultiAutocomplete('edit-series-genres', ['genres']);
 // La barre de recherche principale traverse les deux collections : elle
 // interroge aussi les champs propres aux animés (studios, titres alternatifs),
 // sans effet côté mangas (endpoint get_suggestions les ignore pour ce type).
-setupMultiAutocomplete('search-all', ['name', 'contributors', 'categories', 'genres', 'studios', 'alt_titles']);
+// Champ simple et non « multiple » : le serveur cherche le texte saisi tel quel,
+// et bien des titres contiennent une virgule (« Kimi wa Houkago Insomnia, … »).
+setupAutocomplete('search-all', ['name', 'contributors', 'categories', 'genres', 'studios', 'alt_titles']);

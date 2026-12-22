@@ -75,8 +75,9 @@ function anilist_recheck_diff_series(array $series, array $media): array {
         $diffs[] = [
             'field'  => 'studios',
             'label'  => 'Studios',
-            'before' => implode(', ', $local_studios) ?: '(aucun)',
-            'after'  => implode(', ', $remote_studios) ?: '(aucun)',
+            // Séparateur « · » : un nom de studio peut contenir une virgule
+            'before' => implode(' · ', $local_studios) ?: '(aucun)',
+            'after'  => implode(' · ', $remote_studios) ?: '(aucun)',
         ];
     }
 
@@ -190,6 +191,18 @@ function anilist_recheck_new_alt_titles(array $series, array $media): array {
     return $new;
 }
 
+// Titres connus de la série qui ne sont que des morceaux d'un titre à virgule
+// découpé par Anilist (voir anilist_rejoin_synonyms). Le titre choisi pour la
+// série n'est jamais concerné, même s'il s'agit d'un morceau.
+function anilist_recheck_title_fragments(array $series, array $media): array {
+    $fragments = array_map('mb_strtolower', (array)($media['title_fragments'] ?? []));
+    if (empty($fragments)) return [];
+    return array_values(array_filter(
+        (array)($series['alt_titles'] ?? []),
+        fn($t) => $t !== ($series['name'] ?? '') && in_array(mb_strtolower(trim((string)$t)), $fragments, true)
+    ));
+}
+
 // ────────────────────────────────────────────────────────────────────────────
 // 3. Construction du rapport
 // ────────────────────────────────────────────────────────────────────────────
@@ -279,8 +292,9 @@ function anilist_recheck_build_report(array $data, bool $force = false, $on_prog
 
         $diffs         = anilist_recheck_diff_series($series, $media);
         $new_titles    = anilist_recheck_new_alt_titles($series, $media);
+        $fragments     = anilist_recheck_title_fragments($series, $media);
 
-        if (empty($diffs) && empty($new_titles)) {
+        if (empty($diffs) && empty($new_titles) && empty($fragments)) {
             $unchanged_count++;
             continue;
         }
@@ -292,6 +306,7 @@ function anilist_recheck_build_report(array $data, bool $force = false, $on_prog
             'anilist_url'    => $series['anilist_url'] ?? '',
             'diffs'          => $diffs,
             'new_alt_titles' => $new_titles,
+            'title_fragments' => $fragments,
         ];
     }
 
@@ -416,7 +431,10 @@ function anilist_recheck_apply_series(array $data, string $series_id, array $fie
 
     if ($accept_new_titles) {
         $known = array_map(fn($t) => mb_strtolower(trim($t)), series_alt_titles($data[$key]));
-        $current_alt = (array)($data[$key]['alt_titles'] ?? []);
+        $current_alt = array_values(array_diff(
+            (array)($data[$key]['alt_titles'] ?? []),
+            anilist_recheck_title_fragments($data[$key], $media)
+        ));
         foreach ((array)($media['alt_titles'] ?? []) as $title) {
             $title = trim((string)$title);
             if ($title === '') continue;

@@ -211,50 +211,46 @@ function animeSyncSetBadge(card, html, cls) {
     el.hidden = !html;
 }
 
-// La carte peut ne pas encore être dans le DOM (série pas encore chargée par
-// le défilement infini) : toutes les fonctions ci-dessous acceptent
-// `card = null` et ignorent simplement l'affichage local dans ce cas — la
-// donnée, elle, est mise à jour dans window.seriesData, donc la carte
-// affichera l'état à jour dès qu'elle sera effectivement créée.
+// Carte actuellement affichée d'une série, ou null. Toujours recherchée au
+// moment de s'en servir, jamais conservée d'un bout à l'autre d'un appel
+// réseau : entre-temps, la carte a pu apparaître (fin du chargement de la
+// liste, défilement) ou être remplacée (tri, filtre, édition).
+function animeSyncCard(seriesId) {
+    return document.querySelector(`.series-card--anime[data-series-id="${CSS.escape(seriesId)}"]`);
+}
 
-// Recharge la liste des épisodes (toujours affichée) et met à jour le badge
-// de statut de diffusion, pour que les nouveaux épisodes diffusés apparaissent
-// sans que l'utilisateur ait à recharger la page lui-même.
-function animeSyncRefreshCard(card, seriesId, result) {
-    if (card) {
-        const badge = animeStatusBadge(result.anime_status);
-        const statusBadgeEl = card.querySelector('[data-anime-status-badge]');
-        if (statusBadgeEl) {
-            statusBadgeEl.className = 'series-status-badge ' + badge.cls;
-            statusBadgeEl.textContent = badge.icon;
-        }
+// Dernier état connu de chaque série vérifiée pendant cette visite. Une page
+// de la liste peut avoir été générée par le serveur AVANT une synchro et
+// n'arriver qu'APRÈS : animeSyncFreshest() permet alors à loadMoreSeries()
+// (pagination.js) de ne pas afficher cette version périmée.
+const animeSyncResults = new Map();
 
-        if (typeof refreshSeriesVolumes === 'function') {
-            refreshSeriesVolumes(seriesId);
-        }
-    }
+function animeSyncFreshest(series) {
+    const known = series ? animeSyncResults.get(series.id) : null;
+    return (known && known.anilist_synced_at > (series.anilist_synced_at || 0)) ? known : series;
+}
 
-    // window.seriesData reflète aussi ce que verrait une nouvelle carte créée
-    // ensuite (scroll, tri, changement de page) : on le tient à jour pour
-    // que toute carte pas encore affichée arrive déjà synchronisée.
+// Applique l'état renvoyé par le serveur : window.seriesData (lu par les
+// modales et par les cartes créées ensuite), puis la carte affichée si son
+// contenu a changé.
+function animeSyncApply(series) {
+    animeSyncResults.set(series.id, series);
+
     if (Array.isArray(window.seriesData)) {
-        const s = window.seriesData.find(s => s && s.id === seriesId);
-        if (s) {
-            s.status = result.anime_status;
-            s.volumes_count = result.volumes_count;
-            s.anilist_synced_at = result.anilist_synced_at;
-            s.sync_due = false;
-        }
+        const idx = window.seriesData.findIndex(s => s && s.id === series.id);
+        if (idx !== -1) window.seriesData[idx] = Object.assign({}, window.seriesData[idx], series);
     }
+
+    const card = animeSyncCard(series.id);
+    if (!card) return;
+    const fresh = createAnimeSeriesCard(series);
+    const content = c => c.querySelector('.volumes-container').innerHTML
+                       + c.querySelector('[data-anime-status-badge]').textContent;
+    if (content(card) !== content(fresh)) card.replaceWith(fresh);
 }
 
 async function animeSyncSeries(seriesId) {
-    // La carte peut ne pas encore exister dans le DOM : on la (re)cherche à
-    // chaque appel plutôt que de la recevoir en paramètre, pour rester
-    // correct même si elle apparaît en cours de traitement (scroll pendant
-    // la synchro).
-    const card = document.querySelector(`.series-card--anime[data-series-id="${CSS.escape(seriesId)}"]`);
-
+    let card = animeSyncCard(seriesId);
     if (card) {
         animeSyncSetBadge(card, '<span class="spinner"></span> Synchronisation…', 'is-loading');
     }
@@ -271,21 +267,21 @@ async function animeSyncSeries(seriesId) {
         });
         const result = await response.json();
 
+        // Quel que soit le statut : « inchangée » ou « ignorée » peut aussi
+        // vouloir dire « déjà mise à jour depuis un autre onglet ».
+        if (result.series) animeSyncApply(result.series);
+        card = animeSyncCard(seriesId);
+
         if (result.status === 'synced') {
-            animeSyncRefreshCard(card, seriesId, result);
             if (card) {
                 animeSyncSetBadge(card, '✓ Synchronisée', 'is-done');
-                setTimeout(() => animeSyncSetBadge(card, '', ''), 4000);
+                setTimeout(() => {
+                    const current = animeSyncCard(seriesId);
+                    if (current) animeSyncSetBadge(current, '', '');
+                }, 4000);
             }
             animeSyncBannerNotifySettled(false);
         } else if (result.status === 'unchanged') {
-            if (Array.isArray(window.seriesData)) {
-                const s = window.seriesData.find(s => s && s.id === seriesId);
-                if (s) {
-                    s.anilist_synced_at = result.anilist_synced_at;
-                    s.sync_due = false;
-                }
-            }
             if (card) animeSyncSetBadge(card, '', '');
             animeSyncBannerNotifySettled(false);
         } else if (result.status === 'error') {
@@ -307,6 +303,7 @@ async function animeSyncSeries(seriesId) {
         }
     } catch (error) {
         console.error('Erreur de synchronisation Anilist :', error);
+        card = animeSyncCard(seriesId);
         if (card) animeSyncSetBadge(card, '⚠️ Échec de la synchronisation', 'is-error');
         animeSyncBannerNotifySettled(true);
     }

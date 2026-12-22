@@ -46,6 +46,12 @@
         return txt.charAt(0).toUpperCase() + txt.slice(1);
     }
 
+    // Logo cliquable vers la fiche Manga News d'une série ('' si pas d'URL).
+    function manganewsBadge(series) {
+        if (!/^https?:\/\//i.test(series.manganews_url || '')) return '';
+        return ` <a class="manganews-badge" href="${esc(series.manganews_url)}" target="_blank" rel="noopener" title="Voir la fiche sur Manga News"><img src="../../assets/img/mnlogo.png" alt="Manga News" class="manganews-logo"></a>`;
+    }
+
     function post(params) {
         return fetch('outil-babengas.php', {
             method: 'POST',
@@ -116,10 +122,7 @@
                         </summary>
                         <ul class="summary-list">
                             ${failed.map(s => {
-                                const badge = s.manganews_url
-                                    ? ` <a class="manganews-badge" href="${esc(s.manganews_url)}" target="_blank" rel="noopener" title="Voir la fiche sur Manga News"><img src="../../assets/img/mnlogo.png" alt="Manga News" class="manganews-logo"></a>`
-                                    : '';
-                                return `<li><strong>${esc(s.name)}</strong>${s.read_elsewhere ? ' <span class="read-elsewhere-badge">Lue ailleurs</span>' : ''}${s.author ? ' — ' + esc(s.author) : ''} <span class="summary-reason">${esc(s.reason)}</span>${badge}</li>`;
+                                return `<li><strong>${esc(s.name)}</strong>${s.read_elsewhere ? ' <span class="read-elsewhere-badge">Lue ailleurs</span>' : ''}${s.author ? ' — ' + esc(s.author) : ''} <span class="summary-reason">${esc(s.reason)}</span>${manganewsBadge(s)}</li>`;
                             }).join('')}
                         </ul>
                     </details>`;
@@ -176,6 +179,7 @@
                     <div class="incomplete-series-item">
                         <div class="incomplete-series-header">
                             <h3>${esc(series.name)}${readElsewhere}</h3>
+                            ${manganewsBadge(series)}
                         </div>
                         <p><strong>Auteur :</strong> ${esc(series.author)}</p>
                         <p><strong>Éditeur :</strong> ${esc(series.publisher)}</p>

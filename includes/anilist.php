@@ -554,7 +554,9 @@ function anilist_get_cached_media(int $anilist_id, int $max_age = 0): ?array {
     if (!$row) return null;
     if ($max_age > 0 && (time() - (int)$row['timestamp']) >= $max_age) return null;
     $record = json_decode((string)$row['payload'], true);
-    return is_array($record) ? $record : null;
+    // Fiche enregistrée avant le recollage des titres à virgule : à relire
+    if (!is_array($record) || !array_key_exists('title_fragments', $record)) return null;
+    return $record;
 }
 
 // Oublie une fiche (forçage d'une revérification).
@@ -624,11 +626,9 @@ function anilist_normalize_media($media): ?array {
     $native    = trim((string)($titles['native']        ?? ''));
     $preferred = trim((string)($titles['userPreferred'] ?? ''));
 
-    $synonyms = [];
-    foreach ((array)($media['synonyms'] ?? []) as $syn) {
-        $syn = trim((string)$syn);
-        if ($syn !== '') $synonyms[] = $syn;
-    }
+    // Anilist découpe les synonymes contenant une virgule : on les recolle.
+    $rejoined = anilist_rejoin_synonyms((array)($media['synonyms'] ?? []));
+    $synonyms = $rejoined['titles'];
 
     // Titres alternatifs : romaji en tête (titre par défaut du site), puis
     // english, native et synonymes. Dédoublonnés, ordre conservé.
@@ -684,6 +684,8 @@ function anilist_normalize_media($media): ?array {
         'title'            => $romaji !== '' ? $romaji : ($preferred !== '' ? $preferred : ($english !== '' ? $english : $native)),
         'synonyms'         => $synonyms,
         'alt_titles'       => $alt_titles,
+        // Morceaux remplacés par un titre recollé (à retirer des fiches connues)
+        'title_fragments'  => $rejoined['fragments'],
         'studios'          => $studios,
         'studios_text'     => implode(', ', $studios),
         'format'           => $format,
@@ -731,6 +733,81 @@ function anilist_aired_episodes(?int $episodes, ?int $next_episode, string $form
     if ($episodes !== null && $episodes > 0) return $episodes;
     if (anilist_format_is_single($format))   return 1;
     return 0;
+}
+
+// ── Synonymes découpés à la virgule ─────────────────────────────────────────
+// Anilist range ses synonymes dans une liste saisie avec des virgules : un titre
+// qui en contient une ressort de l'API en plusieurs morceaux. Exemple réel, la
+// fiche 20840 : ["Sorcière de gré", " pucelle de force"]. Seul indice : l'espace
+// laissée au début du second morceau (d'où l'importance de ne pas faire de
+// trim() avant d'appeler cette fonction).
+//
+// Cette espace ne prouve pas tout : des contributeurs ont aussi saisi des titres
+// réellement distincts séparés par « , ». D'où trois cas :
+//   - la suite commence par une minuscule  → même titre : on recolle, et les
+//     morceaux disparaissent (ils sont rendus dans `fragments`) ;
+//   - la suite commence autrement, dans la même écriture → doute : le titre
+//     recollé est proposé EN PLUS des morceaux, le choix reste à l'utilisateur ;
+//   - écritures différentes (latin puis thaï…) → titres distincts, inchangés.
+//
+// Retour : ['titles' => string[], 'fragments' => string[]].
+function anilist_rejoin_synonyms(array $raw): array {
+    $raw = array_values(array_filter(
+        array_map('strval', array_filter($raw, 'is_scalar')),
+        fn($t) => trim($t) !== ''
+    ));
+
+    $titles    = [];
+    $fragments = [];
+    $count     = count($raw);
+
+    for ($i = 0; $i < $count; $i++) {
+        $parts   = [trim($raw[$i])];
+        $certain = true;
+        while ($i + 1 < $count
+            && preg_match('/^\s/u', $raw[$i + 1]) === 1
+            && anilist_text_script($raw[$i + 1]) === anilist_text_script($raw[$i])) {
+            $i++;
+            $parts[] = trim($raw[$i]);
+            if (preg_match('/^\s+\p{Ll}/u', $raw[$i]) !== 1) $certain = false;
+        }
+
+        if (count($parts) === 1) {
+            $titles[] = $parts[0];
+            continue;
+        }
+        if ($certain) {
+            $fragments = array_merge($fragments, $parts);
+        } else {
+            $titles = array_merge($titles, $parts);
+        }
+        $titles[] = implode(', ', $parts);
+    }
+
+    return [
+        'titles'    => $titles,
+        // Un morceau qui existe aussi comme titre à part entière n'en est pas un
+        'fragments' => array_values(array_diff(array_unique($fragments), $titles)),
+    ];
+}
+
+// Écriture d'un texte, d'après sa première lettre ('' si aucune lettre).
+function anilist_text_script(string $text): string {
+    if (preg_match('/\p{L}/u', $text, $m) !== 1) return '';
+    $scripts = [
+        'latin'    => '/\p{Latin}/u',
+        'cyrillic' => '/\p{Cyrillic}/u',
+        'greek'    => '/\p{Greek}/u',
+        'cjk'      => '/[\p{Han}\p{Hiragana}\p{Katakana}]/u',
+        'hangul'   => '/\p{Hangul}/u',
+        'thai'     => '/\p{Thai}/u',
+        'arabic'   => '/\p{Arabic}/u',
+        'hebrew'   => '/\p{Hebrew}/u',
+    ];
+    foreach ($scripts as $name => $pattern) {
+        if (preg_match($pattern, $m[0]) === 1) return $name;
+    }
+    return 'other';
 }
 
 // Dédoublonne une liste de chaînes (comparaison insensible à la casse et aux

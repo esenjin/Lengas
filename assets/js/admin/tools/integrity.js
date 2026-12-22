@@ -57,6 +57,125 @@ function renderOptionalFileLine(path, info) {
     return `<li>${escHtml(path)}: <span class="${statusClass}">${statusText}</span></li>`;
 }
 
+// ── Bilan partageable ───────────────────────────────────────────────────────
+// Version texte du bilan, destinée à être transmise à quelqu'un qui aide à
+// résoudre un problème (forum, Discord, ticket…). Elle peut donc finir en
+// public : adresses, noms de sauvegardes et titres de la collection n'y
+// figurent jamais, seulement ce qui sert au diagnostic.
+
+// Retire d'un message les adresses (site, services, IP) et noms de sauvegardes.
+function integrityMask(text, hosts) {
+    let out = String(text ?? '')
+        .replace(/https?:\/\/[^\s"'<>)]+/gi, '[adresse masquée]')
+        .replace(/\bsave_[^\s/]*\.zip/gi, '[sauvegarde]')
+        .replace(/(resolve host:?|failed to connect to|host name)\s+['"]?[^\s'",;)]+['"]?/gi, '$1 [adresse masquée]')
+        .replace(/\b\d{1,3}(?:\.\d{1,3}){3}\b/g, '[adresse masquée]');
+    hosts.forEach(host => { out = out.split(host).join('[adresse masquée]'); });
+    return out;
+}
+
+function buildIntegrityReport(results) {
+    const hosts = [results.site_info?.site_url, results.modules_status?.vestikan?.base_url]
+        .map(url => { try { return new URL(url).host; } catch (e) { return ''; } })
+        .filter(Boolean);
+    const mask = text => integrityMask(text, hosts);
+
+    const lines = [];
+    const section = title => lines.push('', `== ${title} ==`);
+    const row = (ok, text) => lines.push(`${ok === true ? '[OK]' : ok === false ? '[KO]' : '[--]'} ${mask(text)}`);
+    // Ne détaille que ce qui cloche ; le reste est résumé par un décompte.
+    const checks = (entries, okText) => {
+        const bad = entries.filter(([, ok]) => !ok);
+        bad.forEach(([label]) => row(false, `${label} : manquant`));
+        if (!bad.length) row(true, okText);
+    };
+
+    const server = results.site_info.server_info;
+    lines.push(`Lengas ${results.version.current} — bilan d'intégrité du ${new Date().toLocaleString('fr-FR')}`);
+    lines.push('Adresses, noms de sauvegardes et titres de séries masqués.');
+
+    section('Version et serveur');
+    row(!results.version.needs_update, `Version installée : ${results.version.current} (dernière : ${results.version.latest || 'inconnue'})`);
+    row(server.php_version_ok !== false, `PHP ${server.php_version}${server.php_min_version ? ` (minimum : ${server.php_min_version})` : ''}`);
+    Object.entries(server.php_extensions || {}).filter(([, ok]) => !ok)
+        .forEach(([ext]) => row(false, `Extension PHP absente : ${ext}`));
+    row(null, `Serveur : ${server.server_software} (${server.server_architecture})`);
+    row(null, `Limites PHP : ${server.memory_limit} de mémoire, ${server.max_execution_time} s d'exécution, téléversement ${results.site_info.effective_max_upload_size}`);
+    row(results.site_info.uses_https, `HTTPS ${results.site_info.uses_https ? 'activé' : 'non activé'}`);
+
+    section('Fichiers');
+    const repo = results.repo || {};
+    if (!repo.reachable) {
+        row(false, 'Dépôt Gitea injoignable : fichiers non vérifiés');
+    } else {
+        row(repo.used_fallback ? false : true, `Comparaison au tag ${repo.checked_tag}${repo.used_fallback ? ' (aucun tag pour la version installée)' : ''}`);
+        const files = Object.entries(results.files || {});
+        const bad = files.filter(([, info]) => !info.exists || !info.hash_ok);
+        row(bad.length === 0, `${files.length - bad.length} fichier(s) conforme(s) sur ${files.length}`);
+        bad.forEach(([path, info]) => row(false, `${path} : ${info.exists ? 'modifié' : 'manquant'}`));
+        Object.entries(results.optional_files || {}).filter(([, info]) => !info.exists || !info.hash_ok)
+            .forEach(([path, info]) => row(info.exists ? false : null, `${path} : ${info.exists ? 'modifié' : 'absent'} (facultatif)`));
+        (results.extra_files || []).forEach(path => row(null, `${path} : étranger au dépôt`));
+    }
+    Object.entries(results.forbidden_files).filter(([, ok]) => !ok)
+        .forEach(([path]) => row(false, `${path} : à supprimer`));
+    (results.custom_themes || []).forEach(theme => row(null, `Thème personnalisé : ${theme.file}`));
+
+    section('Permissions et accès');
+    Object.entries(results.permissions)
+        .forEach(([path, p]) => row(p.ok, `${path} : ${p.current} (attendu : ${p.expected})`));
+    Object.entries(results.external_access)
+        .forEach(([path, a]) => row(a.ok, `Accès externe à ${path} : ${a.label} (HTTP ${a.status})`));
+
+    section('Base de données');
+    checks(Object.entries(results.db_structure || {}), 'Structure MangaUpdates / Manga News complète');
+    checks(Object.entries(results.db_structure_anilist || {}), 'Structure Anilist complète');
+    const dup = results.duplicates;
+    row(dup.collection_wishlist.length === 0, `Doublons collection / envies : ${dup.collection_wishlist.length}`);
+    row(dup.deleted_loans.length === 0, `Prêts de séries supprimées : ${dup.deleted_loans.length}`);
+    row(results.orphaned_images.length === 0, `Images orphelines : ${results.orphaned_images.length}`);
+
+    section('Services');
+    [['MangaUpdates', results.mangaupdates_api], ['Anilist', results.anilist_api]].forEach(([name, api]) => {
+        if (!api) return row(null, `API ${name} : non testée`);
+        row(!!api.ok, `API ${name} : ${api.ok ? 'accessible' : 'échec'}${api.http ? ` (HTTP ${api.http})` : ''}${!api.ok && api.error ? ` — ${api.error}` : ''}`);
+    });
+    [['Vestikan', results.modules_status?.vestikan], ['Babengas', results.modules_status?.babengas]].forEach(([name, m]) => {
+        if (m) row(m.enabled ? m.functional : null, `${name} : ${m.detail || (m.enabled ? 'activé' : 'désactivé')}`);
+    });
+
+    return lines.join('\n') + '\n';
+}
+
+// Télécharge le bilan sous forme de fichier texte.
+function downloadIntegrityReport(results) {
+    const day = new Date().toLocaleDateString('sv-SE'); // AAAA-MM-JJ
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([buildIntegrityReport(results)], { type: 'text/plain;charset=utf-8' }));
+    link.download = `lengas-integrite-${results.version.current}-${day}.txt`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+// Copie le bilan. navigator.clipboard n'existe qu'en HTTPS : sans lui, repli
+// sur la sélection d'un champ temporaire.
+async function copyIntegrityReport(results) {
+    const text = buildIntegrityReport(results);
+    try {
+        await navigator.clipboard.writeText(text);
+        return true;
+    } catch (e) {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand('copy');
+        area.remove();
+        return ok;
+    }
+}
+
 // Fonction pour afficher les résultats de la vérification d'intégrité
 function displayIntegrityResults(results) {
     const container = document.getElementById('integrity-results-container');
@@ -65,6 +184,11 @@ function displayIntegrityResults(results) {
     let html = `
         <div class="integrity-header">
             <h3>Résultats de la vérification d'intégrité</h3>
+            <div class="integrity-export">
+                <button type="button" id="integrity-download-btn" class="button button-otl">Télécharger le bilan</button>
+                <button type="button" id="integrity-copy-btn" class="button button-ext">Copier</button>
+            </div>
+            <p class="hint">Bilan au format texte, à transmettre à quelqu'un qui vous aide. Les adresses, les noms de sauvegardes et les titres de vos séries n'y figurent pas.</p>
         </div>
         <div class="integrity-results">
     `;
@@ -457,6 +581,13 @@ function displayIntegrityResults(results) {
 
     html += `</div>`;
     container.innerHTML = html;
+
+    document.getElementById('integrity-download-btn').addEventListener('click', () => downloadIntegrityReport(results));
+    document.getElementById('integrity-copy-btn').addEventListener('click', async function () {
+        const ok = await copyIntegrityReport(results);
+        this.textContent = ok ? 'Copié ✓' : 'Copie impossible';
+        setTimeout(() => { this.textContent = 'Copier'; }, 2000);
+    });
 
     // ── Événements des boutons de nettoyage ───────────────────────────────────
     // Après un nettoyage, on relance la vérification en AJAX (et on réaffiche

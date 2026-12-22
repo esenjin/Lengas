@@ -196,15 +196,11 @@
             card.dataset.seriesId = r.series_id;
             card.dataset.type = type;
             const img = '../' + ((r.image && r.image !== '') ? htmlEscape(r.image) : 'assets/img/logo.png');
-            const typeDef = (window.seriesTypes && window.seriesTypes[type]) || null;
-            const typeBadge = typeDef
-                ? `<span class="suggestion-type-badge review-card-type-badge" style="--type-color:${typeDef.color}">${htmlEscape(typeDef.label)}</span>`
-                : '';
             card.innerHTML = `
                 <button type="button" class="review-card-delete" title="Supprimer la critique" aria-label="Supprimer la critique">&times;</button>
                 <img class="review-card-thumb" src="${img}" alt="" loading="lazy">
                 <div class="review-card-body">
-                    <h3 class="review-card-title">${htmlEscape(r.name)} ${typeBadge}</h3>
+                    <h3 class="review-card-title series-name--${htmlEscape(type)}">${htmlEscape(r.name)}</h3>
                     <p class="review-card-author">${htmlEscape(r.author || '')}</p>
                     <p class="review-card-excerpt">${htmlEscape(r.excerpt || '')}</p>
                     <p class="review-card-date">Modifiée le ${htmlEscape(formatDate(r.updated_at))}</p>

@@ -629,6 +629,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['sync_anime_series']))
         'anime_status'       => $series['status'] ?? '',
         'volumes_count'      => count($series['volumes'] ?? []),
         'anilist_synced_at'  => (int)($series['anilist_synced_at'] ?? 0),
+        // Carte complète à jour (même forme que get_paginated_series) : le
+        // front remplace la carte d'un bloc, sans second appel.
+        'series'             => build_light_series($series, $review_series_ids, []),
     ]);
     exit;
 }

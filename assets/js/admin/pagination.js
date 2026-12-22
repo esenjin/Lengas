@@ -114,6 +114,12 @@ async function loadMoreSeries() {
         if (data.success) updateSeriesCount(data.total);
 
         if (data.success && data.series.length > 0) {
+            // Page générée avant une synchro Anilist mais reçue après : on
+            // garde la version la plus récente (voir anime.js).
+            if (typeof animeSyncFreshest === 'function') {
+                data.series = data.series.map(animeSyncFreshest);
+            }
+
             // Alimente window.seriesData au fil de la pagination infinie : ce
             // tableau n'est peuplé côté PHP qu'avec la première page (voir
             // admin.php, window.seriesData = ...). Sans cet ajout, toute
@@ -126,10 +132,12 @@ async function loadMoreSeries() {
             // chargé dans le DOM — voir assets/js/admin/anime.js,
             // animeSyncStart().
             if (Array.isArray(window.seriesData)) {
+                // Une entrée déjà connue est mise à jour : les modales doivent
+                // décrire la carte affichée, pas l'état d'ouverture de la page.
                 data.series.forEach(series => {
-                    if (!window.seriesData.some(s => s && s.id === series.id)) {
-                        window.seriesData.push(series);
-                    }
+                    const idx = window.seriesData.findIndex(s => s && s.id === series.id);
+                    if (idx === -1) window.seriesData.push(series);
+                    else window.seriesData[idx] = Object.assign({}, window.seriesData[idx], series);
                 });
             }
 
@@ -333,46 +341,6 @@ document.addEventListener('click', function (e) {
     span.textContent = ', ' + rest;
     btn.replaceWith(span);
 });
-
-// Libellé pluriel de l'unité d'une série (« tomes » ou « épisodes »), lu dans
-// le registre de types exposé par le PHP (window.seriesTypes) — jamais écrit
-// en dur, pour qu'un type futur n'ait rien à changer ici. episodes.js définit
-// déjà animeVocab() pour le type `anime` ; on généralise ici à N'IMPORTE quel
-// type via son propre vocabulaire, avec repli sur "tomes" si le registre ou le
-// type sont absents (bases antérieures à la V4, script chargé isolément).
-function seriesItemsLabel(seriesId) {
-    const series = (typeof findSeriesById === 'function') ? findSeriesById(seriesId) : null;
-    const type   = series ? (series.type || 'manga') : 'manga';
-    const def    = window.seriesTypes && window.seriesTypes[type];
-    return (def && def.vocab && def.vocab.items) ? def.vocab.items : 'tomes';
-}
-
-// Recharge le contenu (déjà affiché) des tomes/épisodes d'une série depuis le
-// serveur. Les tomes/épisodes sont désormais affichés en permanence — plus de
-// bouton "voir/cacher" — cette fonction ne sert donc plus qu'à rafraîchir un
-// container déjà visible après une action qui a pu en changer le contenu côté
-// serveur sans repasser par le DOM local (ex : synchronisation Anilist).
-function refreshSeriesVolumes(seriesId) {
-    const container = document.querySelector(`.volumes-container[data-series-id="${seriesId}"]`);
-    if (!container) return;
-    const itemsLabel = seriesItemsLabel(seriesId);
-
-    fetch(`admin.php?get_series_volumes=true&series_id=${encodeURIComponent(seriesId)}`)
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                container.innerHTML = data.volumes_html;
-                container.dataset.loaded = 'true';
-            } else {
-                container.innerHTML = `<p class="error">Erreur : ${data.message}</p>`;
-            }
-        })
-        .catch(error => {
-            console.error('Erreur:', error);
-            container.innerHTML = `<p class="error">Erreur de chargement des ${itemsLabel}.</p>`;
-        });
-}
-
 
 // Ouvre la modale « Ajouter des tomes » avec une série déjà sélectionnée.
 function openAddVolumesForSeries(seriesId) {

@@ -1,6 +1,6 @@
 <?php
 // Configuration du site
-define('SITE_VERSION', '4.4.4');
+define('SITE_VERSION', '4.5.0');
 define('URL_GITEA', 'https://git.crystalyx.net/Esenjin_Asakha/Lengas');
 
 // Version minimale de PHP requise par Lengas. config.php étant inclus en
@@ -1010,6 +1010,18 @@ function decode_alt_titles($raw): array {
     return $out;
 }
 
+// Décode la colonne `studios`. Écrite en JSON depuis la 4.5.0, pour qu'un studio
+// dont le nom contient une virgule (« Studio, Inc. ») reste entier. L'ancien
+// format (noms séparés par des virgules) reste lu, et la ligne passe au nouveau
+// à son prochain enregistrement.
+function decode_studios($raw): array {
+    $raw = trim((string)$raw);
+    if ($raw === '') return [];
+    $decoded = $raw[0] === '[' ? json_decode($raw, true) : null;
+    $studios = is_array($decoded) ? $decoded : explode(',', $raw);
+    return array_values(array_filter(array_map(fn($s) => trim((string)$s), $studios), fn($s) => $s !== ''));
+}
+
 // Décode la colonne `contributors` (JSON) en tableau de contributeurs.
 // Chaque entrée : ['name' => string, 'role' => string, 'role_custom' => string].
 // `role` est une clé du registre fermé contributor_roles() (includes/
@@ -1093,8 +1105,7 @@ function load_data(): array {
             'rating'                 => $s['rating'] ?? '',
             // ── Champs animé (vides sur les mangas) ──────────────────────────
             'anilist_url'            => $s['anilist_url'] ?? '',
-            'studios'                => $s['studios'] !== null && $s['studios'] !== ''
-                                        ? explode(',', $s['studios']) : [],
+            'studios'                => decode_studios($s['studios'] ?? ''),
             'anime_format'           => $s['anime_format'] ?? '',
             'alt_titles'             => decode_alt_titles($s['alt_titles'] ?? ''),
             'anilist_image'          => $s['anilist_image'] ?? '',
@@ -1197,7 +1208,7 @@ function upsert_series_row(array $series): void {
         ':rating'             => $s['rating'] ?? '',
         ':anilist_url'        => $s['anilist_url'] ?? '',
         ':studios'            => is_array($s['studios'] ?? null)
-                                  ? implode(',', $s['studios'])
+                                  ? (empty($s['studios']) ? '' : json_encode(array_values($s['studios']), JSON_UNESCAPED_UNICODE))
                                   : (string)($s['studios'] ?? ''),
         ':anime_format'       => $s['anime_format'] ?? '',
         ':alt_titles'         => is_array($s['alt_titles'] ?? null)

@@ -274,7 +274,7 @@ function anilist_export_normalize_media($media): ?array {
         'format'     => strtoupper(trim((string)($media['format'] ?? ''))),
         'title'      => $romaji !== '' ? $romaji : ($english !== '' ? $english : $native),
         'titles'     => array_values(array_unique(array_filter(
-                            array_merge([$romaji, $english, $native], array_map('strval', (array)($media['synonyms'] ?? []))),
+                            array_merge([$romaji, $english, $native], array_map('strval', (array)($media['synonyms'] ?? [])), anilist_rejoin_synonyms((array)($media['synonyms'] ?? []))['titles']),
                             fn($t) => trim($t) !== ''
                         ))),
         'year'       => (int)($media['startDate']['year'] ?? 0),

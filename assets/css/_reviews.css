@@ -37,17 +37,6 @@
 .reviews-type-btn[data-type="manga"].is-active { color: #c94e93; }
 .reviews-type-btn[data-type="anime"].is-active { color: #38bdf8; }
 
-/* Badge de type sur les cartes de la liste et les options du sélecteur de
-   série (réutilise .suggestion-type-badge, déjà défini dans _forms.css). */
-.review-card-type-badge {
-    margin-left: 6px;
-    vertical-align: middle;
-}
-.review-series-type-badge {
-    margin-left: 8px;
-    float: right;
-}
-
 /* ── Compteur de critiques ───────────────────────────────────────────────── */
 .reviews-count {
     color: var(--text-gray);
@@ -163,7 +152,6 @@
     margin: 0 0 2px;
     font-size: 1rem;
     font-weight: 600;
-    color: var(--series-title-color);
 }
 .review-card-author { margin: 0 0 6px; font-size: 0.82rem; color: var(--text-gray); }
 .review-card-excerpt {

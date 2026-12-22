@@ -513,7 +513,7 @@ function series_alt_titles($series): array {
 function series_studios_text($series): string {
     $studios = $series['studios'] ?? [];
     if (is_string($studios)) {
-        $studios = $studios !== '' ? explode(',', $studios) : [];
+        $studios = decode_studios($studios);
     }
     $studios = array_values(array_filter(array_map('trim', (array)$studios), fn($s) => $s !== ''));
     return implode(', ', $studios);

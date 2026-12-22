@@ -27,6 +27,7 @@ require 'fonctions/options.php';
 require 'fonctions/reviews.php';       // pour review_render_markdown() (aperçu bio)
 require 'includes/custom_icons.php';   // icônes + couleurs (liens sociaux)
 require_once 'includes/opengraph.php';
+require_once 'includes/page_toc.php';
 
 $options = load_options();
 $data    = load_data(); // pour le sélecteur de la « Mise en lumière »
@@ -204,17 +205,18 @@ foreach (series_type_keys() as $__t) {
         <?php unset($_SESSION['success_message']); ?>
     <?php endif; ?>
 
-    <main class="page-main">
+    <main class="page-main page-main--toc">
         <div class="page-header">
             <h1>Profil</h1>
             <p class="page-subtitle">Présentez-vous à vos visiteurs : photo, pseudo, biographie et liens.</p>
         </div>
 
+        <div class="page-toc-layout">
         <div class="options-page-form">
             <form id="profil-form" method="post" enctype="multipart/form-data">
 
                 <!-- ══ PHOTO DE PROFIL ═══════════════════════════════════ -->
-                <h3 class="options-section-title">Photo de profil</h3>
+                <h3 class="options-section-title" id="photo">Photo de profil</h3>
 
                 <div class="profil-avatar-field">
                     <div class="profil-avatar-preview" id="profil-avatar-preview">
@@ -234,13 +236,13 @@ foreach (series_type_keys() as $__t) {
                 </div>
 
                 <!-- ══ PSEUDO ════════════════════════════════════════════ -->
-                <h3 class="options-section-title">Pseudo</h3>
+                <h3 class="options-section-title" id="pseudo">Pseudo</h3>
                 <label for="admin-pseudo">Votre pseudo</label>
                 <input type="text" name="admin_pseudo" id="admin-pseudo" placeholder="Ex : Esenjin" value="<?= htmlspecialchars($pseudo) ?>">
                 <p class="hint">Affiché sur votre profil public et utilisé pour créditer vos critiques auprès des visiteurs.</p>
 
                 <!-- ══ BIOGRAPHIE ════════════════════════════════════════ -->
-                <h3 class="options-section-title">Biographie</h3>
+                <h3 class="options-section-title" id="biographie">Biographie</h3>
                 <p class="hint">Rédigez votre présentation en Markdown : la mise en forme est identique à celle des critiques (gras, italique, titres, listes, citations, liens, images, médias…).</p>
 
                 <div class="review-editor-area" id="bio-editor-area">
@@ -285,7 +287,7 @@ foreach (series_type_keys() as $__t) {
                 </div>
 
                 <!-- ══ MISE EN LUMIÈRE ═══════════════════════════════════ -->
-                <h3 class="options-section-title">Mise en lumière</h3>
+                <h3 class="options-section-title" id="mise-en-lumiere">Mise en lumière</h3>
                 <p class="hint">
                     Choisissez jusqu'à <?= series_highlights_max() ?> mangas/light-novels et
                     <?= series_highlights_max() ?> animés de votre collection que vous appréciez
@@ -335,7 +337,7 @@ foreach (series_type_keys() as $__t) {
                 <input type="hidden" id="highlights-anime-input" value="">
 
                 <!-- ══ LIENS SOCIAUX ═════════════════════════════════════ -->
-                <h3 class="options-section-title">Liens sociaux</h3>
+                <h3 class="options-section-title" id="liens-sociaux">Liens sociaux</h3>
                 <p class="hint">Ajoutez autant de liens que souhaité (réseaux sociaux, site perso, Discord…). Choisissez une icône et une couleur pour chacun ; un lien sans nom ou sans URL est ignoré. Ils apparaissent sur votre profil public.</p>
 
                 <?php
@@ -400,6 +402,14 @@ foreach (series_type_keys() as $__t) {
 
                 <button type="submit" name="update_profil" class="button button-opt">Enregistrer le profil</button>
             </form>
+        </div>
+        <?php render_page_toc(['' => [
+            'photo' => 'Photo de profil',
+            'pseudo' => 'Pseudo',
+            'biographie' => 'Biographie',
+            'mise-en-lumiere' => 'Mise en lumière',
+            'liens-sociaux' => 'Liens sociaux',
+        ]], 'profil-form', 'update_profil'); ?>
         </div>
     </main>
 
@@ -488,6 +498,7 @@ foreach (series_type_keys() as $__t) {
     <?= asset_js_tag('assets/js/admin/main.js') ?>
     <?= asset_js_tag('assets/js/admin/profil.js') ?>
     <?= asset_js_tag('assets/js/admin/highlights.js') ?>
+    <?= asset_js_tag('assets/js/admin/page-toc.js') ?>
 
     <script>
     // Bouton « Retour en haut »
