@@ -8,8 +8,8 @@ La **documentation complète** est intégrée au site : « Outils » → « Docu
 ## Aperçu visuel
 | Côté public | Administration |
 |---|---|
-| ![Aperçu de la collection](https://concepts.esenjin.xyz/cyla/fichiers/6b33ca1b3aefe_1798556187.png) | ![Aperçu de la collection - admin](https://concepts.esenjin.xyz/cyla/fichiers/6b33ca1b3aefe_1798556187.png) |
-| ![Détails d'une fiche de série](https://concepts.esenjin.xyz/cyla/fichiers/6b33ca1b17798_1798556187.png) | ![Modale d'édition d'une série](https://concepts.esenjin.xyz/cyla/fichiers/6b33ca1b17798_1798556187.png) |
+| ![Aperçu de la collection](https://concepts.esenjin.xyz/cyla/fichiers/6b33ca1b3aefe_1798556187.png) | ![Aperçu de la collection - admin](https://concepts.esenjin.xyz/cyla/fichiers/6b33cfc0460f8_1798557632.png) |
+| ![Détails d'une fiche de série](https://concepts.esenjin.xyz/cyla/fichiers/6b33cfc038571_1798557632.png) | ![Modale d'édition d'une série](https://concepts.esenjin.xyz/cyla/fichiers/6b33ca1b17798_1798556187.png) |
 
 *Captures effectuées en v.4.6.0*
 
