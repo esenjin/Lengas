@@ -235,6 +235,10 @@ $__reviews_public_anime = !is_private_mode($options, 'anime') && !is_hide_review
 <!-- Overlay derrière le drawer mobile -->
 <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
 
+<!-- Les modales s'ouvrent toujours en haut -->
+<?= asset_js_tag('assets/js/modal-scroll.js') ?>
+
+
 <script>
 (function() {
     function getSidebar()   { return document.getElementById('sidebar');           }

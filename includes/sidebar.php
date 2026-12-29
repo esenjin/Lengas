@@ -332,6 +332,10 @@ $__c_orange = rawurlencode(sidebar_section_color('orange'));
 <!-- Overlay derrière le drawer mobile -->
 <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
 
+<!-- Les modales s'ouvrent toujours en haut -->
+<?= asset_js_tag('assets/js/modal-scroll.js') ?>
+
+
 <script>
 (function() {
     var isAdmin = <?= json_encode($current_page === 'admin.php') ?>;
