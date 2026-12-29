@@ -917,14 +917,79 @@ function setModalLicenseBtn(series) {
             .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    // ── Partage d'une critique ───────────────────────────────────────────────
+    // Bouton créé ici plutôt que dans chaque page : la modale critique existe à
+    // l'identique sur index, stats, historique et personnalités.
+    let sharedSeries = null;
+    let shareResetTimer = null;
+    const SHARE_LABEL = '🔗 Partager';
+
+    const shareBtn = document.createElement('button');
+    shareBtn.type = 'button';
+    shareBtn.className = 'button button-ext review-share-btn';
+    shareBtn.textContent = SHARE_LABEL;
+    shareBtn.setAttribute('aria-live', 'polite');
+    reviewModal.querySelector('.review-modal-actions')?.appendChild(shareBtn);
+
+    // Copie dans le presse-papiers. navigator.clipboard n'existe qu'en HTTPS :
+    // sans lui, repli sur l'ancienne méthode, puis sur une saisie à copier.
+    async function copyLink(url) {
+        try {
+            await navigator.clipboard.writeText(url);
+            return true;
+        } catch (err) { /* repli ci-dessous */ }
+
+        const field = document.createElement('textarea');
+        field.value = url;
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.appendChild(field);
+        field.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) { /* ignoré */ }
+        field.remove();
+        return ok;
+    }
+
+    shareBtn.addEventListener('click', async function () {
+        if (!sharedSeries) return;
+        // Toujours vers l'accueil, seul point d'entrée qui rouvre la critique.
+        // Le type est dans le lien : la bonne collection s'affiche dès l'URL.
+        const url = new URL('index.php?type=' + encodeURIComponent(sharedSeries.type || 'manga')
+            + '&critique=' + encodeURIComponent(sharedSeries.id), window.location.href).href;
+
+        // Sur mobile/tablette, on passe par le menu de partage du système.
+        if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+            try {
+                await navigator.share({ title: 'Critique : ' + sharedSeries.name, url: url });
+                return;
+            } catch (err) {
+                if (err.name === 'AbortError') return; // partage annulé
+            }
+        }
+
+        if (await copyLink(url)) {
+            shareBtn.textContent = '✓ Lien copié';
+            clearTimeout(shareResetTimer);
+            shareResetTimer = setTimeout(() => { shareBtn.textContent = SHARE_LABEL; }, 2000);
+        } else {
+            window.prompt('Copiez le lien de la critique :', url);
+        }
+    });
+
     async function openReviewModal(series) {
         if (!series) return;
+        sharedSeries = series;
+        clearTimeout(shareResetTimer);
+        shareBtn.textContent = SHARE_LABEL;
         // Pré-remplit l'en-tête (titre, vignette). Le sous-titre dépend du type :
         // auteur/éditeur pour un manga, studios pour un animé — même rôle
         // d'affichage, source différente (le champ `author`/`publisher` reste
         // vide côté serveur pour un animé, `studios_text` le remplace).
         document.getElementById('review-modal-title').textContent = series.name || '';
         document.getElementById('review-modal-thumb').src = publicThumbnail(series);
+        // Titre rose pour un manga, bleu pour un animé (voir _anime.css).
+        reviewModal.querySelector('.modal-content').classList.toggle('modal-content--anime', series.type === 'anime');
         const authorEl    = document.getElementById('review-modal-author');
         const publisherEl = document.getElementById('review-modal-publisher');
         if (series.type === 'anime') {
@@ -970,6 +1035,27 @@ function setModalLicenseBtn(series) {
 
     // Exposé pour les boutons "Lire la critique" placés sur les cartes.
     window.openSeriesReview = openReviewModal;
+
+    // Arrivée par un lien partagé (index.php?critique=ID) : ouvre directement
+    // la critique. La fiche de la série est remplie au passage, pour que
+    // « Retour à la série » fonctionne.
+    document.addEventListener('DOMContentLoaded', function () {
+        const sharedId = new URLSearchParams(window.location.search).get('critique');
+        if (!sharedId || !Array.isArray(window.allSeriesData)) return;
+        const series = window.allSeriesData.find(s => s.id === sharedId);
+        if (!series || !series.has_review) return;
+        // Lien sans le bon type (copié avant son ajout) : on recharge sur la
+        // bonne collection.
+        const type = series.type || 'manga';
+        if (window.currentSeriesType && window.currentSeriesType !== type) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('type', type);
+            window.location.replace(url.href);
+            return;
+        }
+        fillSeriesDetailModal(series);
+        openReviewModal(series);
+    });
 
     // Clic sur le badge "Critique" (délégué : le badge est recréé à chaque ouverture).
     document.addEventListener('click', function (e) {

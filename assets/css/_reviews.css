@@ -517,6 +517,9 @@ button.review-badge:hover {
     gap: 8px;
     margin-bottom: 16px;
 }
+.review-share-btn {
+    margin-left: auto;
+}
 .review-modal-body {
     max-height: 60vh;
     overflow-y: auto;

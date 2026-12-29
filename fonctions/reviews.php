@@ -493,7 +493,10 @@ function review_excerpt(string $md, int $len = 160): string {
     $t = preg_replace('/@\[[^\]]*\]\([^)]*\)/', '', $md);
     $t = preg_replace('/!\[[^\]]*\]\([^)]*\)/', '', $t);
     $t = preg_replace('/\[([^\]]+)\]\([^)]*\)/', '$1', $t);
-    $t = preg_replace('/[#>*_~`+\-]+/', ' ', $t);
+    // Puces et séparateurs en début de ligne seulement : les traits d'union des
+    // mots composés (« peut-être ») doivent rester.
+    $t = preg_replace('/^\s*(?:[-+]\s+|-{3,}\s*$)/m', ' ', $t);
+    $t = preg_replace('/(?:[#>*_~`]|\+\+)+/', ' ', $t);
     $t = preg_replace('/\s+/', ' ', $t);
     $t = trim($t);
     if (mb_strlen($t, 'UTF-8') > $len) {

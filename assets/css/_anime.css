@@ -11,8 +11,9 @@
     color: var(--anime-title-color);
 }
 
-/* Modale de détails publique : le titre suit la même règle que la carte. */
-.modal-content--anime #modal-series-title {
+/* Modales publiques (détails et critique) : le titre suit la même règle que la carte. */
+.modal-content--anime #modal-series-title,
+.modal-content--anime #review-modal-title {
     color: var(--anime-title-color);
 }
 

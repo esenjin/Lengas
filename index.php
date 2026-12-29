@@ -18,6 +18,35 @@ require_once 'includes/opengraph.php';
 $data = load_data();
 $options = load_options();
 
+// ── Lien partagé vers une critique (index.php?critique=ID) ───────────────────
+// La modale est ouverte par public.js ; ici on affiche la collection de la
+// série et on prépare un aperçu de lien à son nom. Une série non visible
+// publiquement (mode privé, critiques ou matures masqués) est ignorée.
+$shared_review = null;
+$shared_id = $_GET['critique'] ?? '';
+if (is_string($shared_id) && $shared_id !== '') {
+    foreach ($data as $s) {
+        if ($s['id'] !== $shared_id) continue;
+        $type = series_type($s);
+        if (is_private_mode($options, $type) || is_hide_reviews($options, $type)
+            || (is_hide_mature($options, $type) && !empty($s['mature']))) break;
+        $review = get_review($shared_id);
+        if ($review === null || trim($review['content']) === '') break;
+        // $_GET : le menu latéral lit aussi le type depuis l'URL.
+        $_GET['type'] = $type;
+        $shared_review = [
+            'title'          => 'Critique : ' . $s['name'],
+            'description'    => review_excerpt($review['content'], 200),
+            // Pas de vignette d'une série mature dans un aperçu de lien.
+            'image'          => !empty($s['mature']) ? OG_DEFAULT_IMAGE : series_thumbnail($s),
+            'include_counts' => false,
+            'type'           => 'article',
+            'public'         => true,
+        ];
+        break;
+    }
+}
+
 // ── Collection affichée (Mangathèque / Animethèque) ──────────────────────────
 $current_type = sanitize_series_type($_GET['type'] ?? '');
 
@@ -426,9 +455,9 @@ $data = array_values(apply_refine_filter($data, $refine_categories, $refine_genr
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($options['index_page_title']) ?></title>
+    <title><?= htmlspecialchars($shared_review['title'] ?? $options['index_page_title']) ?></title>
     <meta name="description" content="<?= htmlspecialchars($options['site_description']) ?>">
-    <?= opengraph_tags($options, ['title' => $options['index_page_title'] ?? '', 'data' => $data, 'public' => true]) ?>
+    <?= opengraph_tags($options, $shared_review ?? ['title' => $options['index_page_title'] ?? '', 'data' => $data, 'public' => true]) ?>
     <link rel="icon" type="image/x-icon" href="assets/img/favicon.ico">
     <?= asset_css_tag('assets/css/main.css') ?>
         <?= theme_link_tag($options) ?>
