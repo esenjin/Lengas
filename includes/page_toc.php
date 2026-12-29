@@ -11,7 +11,8 @@
 
 // $groups : [titre de groupe ('' = aucun) => [id de la section => libellé]].
 // $form_id / $submit_name : formulaire que le bouton du sommaire enregistre.
-function render_page_toc(array $groups, string $form_id, string $submit_name): void {
+// Sans $form_id (page sans formulaire, ex. Documentation), pas de bouton.
+function render_page_toc(array $groups, string $form_id = '', string $submit_name = ''): void {
     ?>
     <nav class="page-toc" aria-label="Sections de la page">
         <?php foreach ($groups as $group => $sections): ?>
@@ -22,7 +23,9 @@ function render_page_toc(array $groups, string $form_id, string $submit_name): v
                 <a class="page-toc-link" href="#<?= htmlspecialchars($id) ?>"><?= htmlspecialchars($label) ?></a>
             <?php endforeach; ?>
         <?php endforeach; ?>
+        <?php if ($form_id !== ''): ?>
         <button type="submit" form="<?= htmlspecialchars($form_id) ?>" name="<?= htmlspecialchars($submit_name) ?>" class="button button-opt page-toc-submit">Enregistrer</button>
+        <?php endif; ?>
     </nav>
     <?php
 }

@@ -29,6 +29,15 @@
             if (i === current) a.setAttribute('aria-current', 'true');
             else a.removeAttribute('aria-current');
         });
+
+        // Sommaire plus haut que l'écran (Documentation) : il suit la section.
+        const nav = links[current].parentElement;
+        if (nav.scrollHeight > nav.clientHeight) {
+            const link = links[current].getBoundingClientRect();
+            const box = nav.getBoundingClientRect();
+            if (link.top < box.top) nav.scrollTop -= box.top - link.top;
+            else if (link.bottom > box.bottom) nav.scrollTop += link.bottom - box.bottom;
+        }
     }
 
     links.forEach((a, i) => a.addEventListener('click', e => {

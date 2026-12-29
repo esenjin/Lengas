@@ -156,6 +156,15 @@ $tools = [
         'color'       => 'purple',
         'section'     => 'site',
     ],
+    [
+        'icon'        => 'book-open-page-variant-outline',
+        'name'        => 'Documentation',
+        'description' => "Tout le fonctionnement du site, point par point : installation, collections, outils et services.",
+        'href'        => 'outils/outil-documentation.php',
+        'visible'     => true,
+        'color'       => 'purple',
+        'section'     => 'site',
+    ],
 ];
 
 // Regroupe les outils visibles par section, en conservant l'ordre défini

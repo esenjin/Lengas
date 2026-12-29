@@ -26,7 +26,7 @@ $tool_subtitle = $tool_subtitle ?? '';
 
     <?php include 'includes/sidebar.php'; ?>
 
-    <main class="page-main">
+    <main class="page-main <?= htmlspecialchars($tool_main_class ?? '') ?>">
         <div class="page-header">
             <a href="../page-outils.php" class="tool-back-link">← Retour aux outils</a>
             <h1><?= htmlspecialchars($tool_title) ?></h1>
