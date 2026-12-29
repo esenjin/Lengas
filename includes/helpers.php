@@ -712,6 +712,13 @@ function collection_personalities(array $data): array {
 // $data : Mangathèque complète (ou déjà filtrée par visibilité), même source
 // que collection_personalities().
 function personality_thumbnail(array $data, array $series_ids, string $default = 'assets/img/logo.png'): string {
+    $best = personality_thumbnail_series($data, $series_ids);
+    return $best !== null ? series_thumbnail($best, $default) : $default;
+}
+
+// La série qui fournit cette vignette (null si aucune) : sert aussi à savoir
+// si elle est mature, donc à flouter.
+function personality_thumbnail_series(array $data, array $series_ids): ?array {
     $best = null;
     $best_count = -1;
     foreach ($data as $series) {
@@ -724,7 +731,7 @@ function personality_thumbnail(array $data, array $series_ids, string $default =
                               // bien le plus ancien, sans tri supplémentaire.
         }
     }
-    return $best !== null ? series_thumbnail($best, $default) : $default;
+    return $best;
 }
 
 // ── Lecture des lignes « Contributeurs » d'un formulaire série (ajout ou

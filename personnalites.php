@@ -116,6 +116,8 @@ foreach ($all_personalities as $name => $profile) {
     $personalities_payload[] = [
         'name'          => $name,
         'thumbnail'     => personality_thumbnail($visible_manga, $profile['series_ids']),
+        // La carte de l'annuaire floute la vignette d'une série mature.
+        'thumbnail_mature' => !empty(personality_thumbnail_series($visible_manga, $profile['series_ids'])['mature']),
         'role_keys'     => array_keys($profile['roles']),
         'role_labels'   => array_values($profile['roles']),
         'series_count'  => $profile['series_count'],

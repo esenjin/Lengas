@@ -87,6 +87,13 @@
     background: var(--background-lighter);
 }
 
+/* Vignette issue d'une série mature. Le clip-path, appliqué après le flou,
+   garde un contour rond net. */
+.personality-card img.is-mature {
+    filter: blur(6px);
+    clip-path: circle(50%);
+}
+
 .personality-card-body strong {
     display: block;
     font-family: 'Outfit', system-ui, sans-serif;

@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', function () {
         a.className = 'personality-card';
         a.dataset.name = p.name;
         a.innerHTML = `
-            <img src="${persoEscHtml(p.thumbnail)}" alt="" loading="lazy">
+            <img src="${persoEscHtml(p.thumbnail)}" class="${p.thumbnail_mature ? 'is-mature' : ''}" alt="" loading="lazy">
             <div class="personality-card-body">
                 <strong>${persoEscHtml(p.name)}</strong>
                 <p class="personality-card-count">${p.series_count} série${p.series_count > 1 ? 's' : ''}</p>
