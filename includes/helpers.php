@@ -1159,21 +1159,11 @@ function asset_js_tag(string $path): string {
     return '<script src="' . htmlspecialchars(asset_url($path), ENT_QUOTES) . '"></script>';
 }
 
-// Récupère la dernière version publiée sur Gitea (null si indisponible).
+// Dernière version disponible sur Gitea (null si inconnue).
+require_once __DIR__ . '/version_check.php';
 if (!function_exists('get_latest_version_from_gitea')) {
     function get_latest_version_from_gitea() {
-        if (!function_exists('curl_init')) return null;
-        $ch = curl_init('https://git.crystalyx.net/api/v1/repos/Esenjin_Asakha/Lengas/releases/latest');
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_USERAGENT, 'Lengas-Version-Checker');
-        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 2);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 3);
-        $response = curl_exec($ch);
-        unset($ch); // curl_close() : no-op depuis PHP 8.0, déprécié en PHP 8.5
-        if ($response) {
-            $decoded = json_decode($response, true);
-            if (isset($decoded['tag_name'])) return ltrim($decoded['tag_name'], 'v');
-        }
-        return null;
+        $versions = lengas_available_versions();
+        return $versions ? end($versions) : null;
     }
 }

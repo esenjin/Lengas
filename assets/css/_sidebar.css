@@ -796,3 +796,74 @@ button.sidebar-link:hover:not(.is-active) {
         opacity: 0.8;
     }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Alerte « nouvelle version » à côté du numéro (admin) et sa modale
+   ══════════════════════════════════════════════════════════════════════ */
+.sidebar-version-row {
+    align-items: center;
+    gap: 2px;
+}
+
+.sidebar-version-row .sidebar-version-alert {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    padding: 0;
+}
+
+@media (max-width: 768px) {
+    .sidebar-version-row .sidebar-version {
+        flex: 1;
+    }
+
+    .sidebar-version-row .sidebar-version-alert {
+        width: 44px;
+        height: 44px;
+        margin-right: 12px;
+        justify-content: center;
+    }
+}
+
+.version-modal-content h3 {
+    margin: 18px 0 8px;
+}
+
+.version-modal-content p {
+    margin: 8px 0;
+}
+
+.version-modal-list {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 16px;
+    margin-top: 14px;
+}
+
+.version-modal-list dt {
+    color: var(--text-gray);
+}
+
+.version-modal-list dd {
+    font-weight: 700;
+}
+
+.version-modal-warning {
+    margin-top: 14px;
+    padding: 4px 14px 10px;
+    border-left: 3px solid var(--warning-color);
+    background: var(--warning-subtle);
+    border-radius: var(--border-radius-sm);
+}
+
+.version-modal-warning ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    list-style: none;
+}
+
+.version-modal-steps {
+    padding-left: 20px;
+    line-height: 1.6;
+}

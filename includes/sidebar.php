@@ -45,6 +45,9 @@ $__c_green  = rawurlencode(sidebar_section_color('green'));
 $__c_brown  = rawurlencode(sidebar_section_color('brown'));
 $__c_gray   = rawurlencode(sidebar_section_color('gray'));
 $__c_orange = rawurlencode(sidebar_section_color('orange'));
+
+require_once __DIR__ . '/version_check.php';
+$__newer_versions = lengas_newer_versions();
 ?>
 <nav class="sidebar" id="sidebar" aria-label="Navigation principale">
 
@@ -311,14 +314,24 @@ $__c_orange = rawurlencode(sidebar_section_color('orange'));
             </a>
         </li>
 
-        <!-- Version (cliquable vers le dépôt Gitéa) -->
-        <li>
+        <!-- Version (cliquable vers le dépôt Gitéa), avec une alerte si une
+             version plus récente est disponible -->
+        <li class="sidebar-version-row">
             <a href="<?= URL_GITEA ?>"
                class="sidebar-link sidebar-version"
                data-tooltip="Lengas - <?= htmlspecialchars(SITE_VERSION) ?> — dépôt Gitéa"
                target="_blank" rel="noopener">
                 <span class="sidebar-version-text"><?= htmlspecialchars(SITE_VERSION) ?></span>
             </a>
+            <?php if ($__newer_versions): ?>
+            <button type="button"
+                    class="sidebar-link sidebar-version-alert"
+                    id="version-alert-btn"
+                    data-tooltip="Mise à jour disponible"
+                    aria-label="Mise à jour disponible">
+                <img src="https://api.iconify.design/mdi/alert-circle.svg?color=%23fbbf24" width="18" height="18" alt="">
+            </button>
+            <?php endif; ?>
         </li>
     </ul>
 
@@ -334,6 +347,8 @@ $__c_orange = rawurlencode(sidebar_section_color('orange'));
 
 <!-- Les modales s'ouvrent toujours en haut -->
 <?= asset_js_tag('assets/js/modal-scroll.js') ?>
+
+<?php if ($__newer_versions) include __DIR__ . '/version_modal.php'; ?>
 
 
 <script>
