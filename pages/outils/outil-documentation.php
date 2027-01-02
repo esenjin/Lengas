@@ -377,7 +377,7 @@ location ~ \.(db|db-shm|db-wal|zip)$         { deny all; return 404; }</code></p
         <dt>Vérification via Babengas</dt>
         <dd>Visible si <a href="#babengas">Babengas</a> est activé. Chaque série porte un lien vers sa fiche Manga News.</dd>
         <dt>Vérification des mangas</dt>
-        <dd>Repère les anomalies : doublons, numéros manquants, mauvais tag « dernier », statut différent de MangaUpdates ou d'Anilist, prêts orphelins, animé sans identifiant Anilist, épisode terminé sans date, vignette introuvable, contributeur sans rôle… Propose une édition rapide (les erreurs factuelles d'un animé se corrigent sur Anilist). L'analyse se lance au clic ; une série modifiée est marquée « ✓ Modifiée » sans relancer l'analyse.</dd>
+        <dd>Repère les anomalies : doublons, numéros manquants, mauvais tag « dernier », statut différent de MangaUpdates, plus de tomes que la référence (Manga News ou MangaUpdates), prêts orphelins, contributeur sans rôle… Propose une édition rapide. L'analyse se lance au clic ; une série modifiée est marquée « ✓ Modifiée » sans relancer l'analyse.</dd>
         <dt>Association MangaUpdates</dt>
         <dd>Cherche la fiche de chaque série sans URL (titre + auteur), avec validation avant enregistrement et exclusion possible de catégories (les light-novels, par exemple). Récupère aussi les genres manquants.</dd>
     </dl>
