@@ -257,6 +257,16 @@ $__newer_versions = lengas_newer_versions();
                     </a>
                 </li>
 
+                <!-- Récapitulatif annuel (page publique) -->
+                <li>
+                    <a href="<?= $base ?>recapitulatif.php"
+                       class="sidebar-link"
+                       data-tooltip="Récapitulatif annuel"
+                       target="_blank">
+                        <img src="https://api.iconify.design/mdi/calendar-star.svg?color=<?= $__c_gray ?>" width="22" height="22" alt="">
+                    </a>
+                </li>
+
             </ul>
         </li>
 

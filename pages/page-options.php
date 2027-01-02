@@ -57,6 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_options'])) {
     $options['admin_page_title'] = trim($_POST['admin_page_title'] ?? '');
     $options['stats_page_title'] = trim($_POST['stats_page_title'] ?? '');
     $options['history_page_title'] = trim($_POST['history_page_title'] ?? '');
+    $options['recap_page_title'] = trim($_POST['recap_page_title'] ?? '');
     // ── Visibilité (bloc 14 : réglages scindés par collection) ──────────────
     // Les clés sans suffixe pilotent la Mangathèque (rétro-compatibilité),
     // les clés `_anime` pilotent l'Animethèque, indépendamment.
@@ -69,6 +70,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_options'])) {
     // Historique (historique.php) : réglage global, indépendant des deux
     // collections puisque la page les mélange volontairement toutes les deux.
     $options['hide_history'] = !empty($_POST['hide_history']);
+    // Récapitulatif annuel (recapitulatif.php) : même principe.
+    $options['hide_recap'] = !empty($_POST['hide_recap']);
 
     // ── Babengas (facultatif) ────────────────────────────────────────────────
     // L'URL est normalisée sans barre oblique finale, comme attendu par le
@@ -365,6 +368,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_options'])) {
                 <input type="text" name="history_page_title" id="history-page-title" placeholder="Historique" value="<?= htmlspecialchars($options['history_page_title'] ?? '') ?>">
                 <p class="hint">Laissez vide pour reprendre le nom du site.</p>
 
+                <label for="recap-page-title">Titre de la page « Récapitulatif annuel »</label>
+                <input type="text" name="recap_page_title" id="recap-page-title" placeholder="Mon récapitulatif annuel" value="<?= htmlspecialchars($options['recap_page_title'] ?? '') ?>">
+                <p class="hint">Laissez vide pour utiliser « Mon récapitulatif annuel ».</p>
+
                 <p class="hint">Le pseudo de l'admin (utilisé pour créditer les critiques) se règle désormais depuis la page <a href="page-profil.php">Profil</a>.</p>
 
                 <!-- ══ VIGNETTE ══════════════════════════════════════════ -->
@@ -511,6 +518,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_options'])) {
                     <input type="checkbox" name="hide_history" <?= !empty($options['hide_history']) ? 'checked' : '' ?>> Cacher la page « Historique »
                 </label>
                 <p class="hint">La page <code>historique.php</code>, qui liste jour après jour les tomes lus et épisodes vus (Mangathèque et Animethèque confondues), ne sera pas accessible publiquement. Son lien disparaît aussi du menu latéral public.</p>
+
+                <h4 class="options-subsection-title">Récapitulatif annuel</h4>
+                <label>
+                    <input type="checkbox" name="hide_recap" <?= !empty($options['hide_recap']) ? 'checked' : '' ?>> Cacher la page « Récapitulatif annuel »
+                </label>
+                <p class="hint">La page <code>recapitulatif.php</code>, qui dresse le bilan de chaque année (Mangathèque et Animethèque confondues), ne sera pas accessible publiquement. Son lien disparaît aussi du menu latéral public.</p>
 
                 <!-- ══ STATISTIQUES ══════════════════════════════════════ -->
                 <h3 class="options-section-title" id="stats-manga">Statistiques (Mangathèque)</h3>

@@ -311,13 +311,27 @@ location ~ \.(db|db-shm|db-wal|zip)$         { deny all; return 404; }</code></p
     <?php doc_figure('historique', 'La page Historique'); ?>
 </section>
 
+<section class="doc-section" id="recapitulatif">
+    <h2>Récapitulatif annuel</h2>
+    <p>Bilan public d'une année de lectures et de visionnages : chiffres clés, temps passé, mois par mois, rythme, séries et genres de l'année, pile à lire, trophées, et la liste filtrable de toutes les séries.</p>
+    <ul>
+        <li>Chaque année révolue ayant une activité reste consultable ; l'année en cours s'y ajoute en décembre. L'adresse contient l'année, chaque bilan se partage donc séparément.</li>
+        <li>Tout est calculé à partir des dates de lecture et de visionnage : corriger une date met le bilan à jour. Un tome ou épisode terminé sans date n'est compté dans aucune année.</li>
+        <li><strong>Débutée</strong> : premier tome ou épisode dans l'année. <strong>Poursuivie</strong> : commencée avant. <strong>Finie</strong> : terminée, dernière lecture dans l'année. <strong>Arrêtée</strong> : abandonnée, rattachée à l'année de la dernière lecture (l'abandon n'est pas daté). <strong>Relue / revue</strong> : dernière relecture ou dernier revisionnage dans l'année.</li>
+        <li>Les ajouts en masse (import, rattrapage de saisie) sont écartés : toute journée dépassant 16 heures de lecture et de visionnage, et les ajouts de plus de 60 tomes le même jour. Une phrase signale les lectures mises de côté.</li>
+        <li>Les commentaires varient selon l'activité, évitent de se répéter d'une année à l'autre et font écho aux habitudes de toutes les années.</li>
+        <li>Les critiques apparaissent dans l'année de la dernière lecture de la série : leur date de rédaction n'est pas enregistrée. Celles masquées dans les options n'y figurent pas.</li>
+        <li>Respecte le mode privé et le masquage mature ; la page peut être renommée ou masquée dans les options.</li>
+    </ul>
+</section>
+
 <section class="doc-section" id="profil">
     <h2>Profil</h2>
     <p>La page « Profil » vous présente à vos visiteurs.</p>
     <ul>
         <li>Photo, pseudo (qui signe les critiques), biographie en Markdown, liens sociaux illimités avec icône et couleur.</li>
         <li><strong>Mise en lumière</strong> : jusqu'à 5 mangas et 5 animés, dans l'ordre voulu (↑/↓), enregistrés immédiatement.</li>
-        <li>Le bouton « Qui suis-je ? » (Accueil, Statistiques, Historique) n'apparaît que si le profil est renseigné. Les séries d'une collection privée ou masquée n'y figurent pas.</li>
+        <li>Le bouton « Qui suis-je ? » (Accueil, Statistiques, Historique, Récapitulatif annuel) n'apparaît que si le profil est renseigné. Les séries d'une collection privée ou masquée n'y figurent pas.</li>
     </ul>
     <?php doc_figure('qui-suis-je', 'La modale « Qui suis-je ? »'); ?>
 </section>
@@ -342,7 +356,7 @@ location ~ \.(db|db-shm|db-wal|zip)$         { deny all; return 404; }</code></p
         <li>Liens personnalisés illimités dans le menu public, avec icône et couleur au choix.</li>
         <li>Vignette par défaut.</li>
         <li>Thème.</li>
-        <li><strong>Visibilité</strong>, par collection : mode privé, masquage des séries matures, masquage des critiques. En mode privé, le bouton reste au menu mais la page n'affiche qu'un message, sans décompte. La page « Historique » se masque séparément.</li>
+        <li><strong>Visibilité</strong>, par collection : mode privé, masquage des séries matures, masquage des critiques. En mode privé, le bouton reste au menu mais la page n'affiche qu'un message, sans décompte. Les pages « Historique » et « Récapitulatif annuel » se masquent séparément.</li>
         <li>Statistiques : temps de lecture et valeur d'un tome par catégorie, durée d'un épisode par format.</li>
         <li>Synchronisation Anilist : fréquences de vérification et de nouvel essai.</li>
         <li>Babengas (facultatif).</li>
@@ -547,7 +561,7 @@ location ~ \.(db|db-shm|db-wal|zip)$         { deny all; return 404; }</code></p
 <section class="doc-section" id="structure">
     <h2>Structure des fichiers</h2>
 <pre><code>lengas/
-├── index.php, stats.php, historique.php, personnalites.php   # Pages publiques
+├── index.php, stats.php, historique.php, recapitulatif.php, personnalites.php   # Pages publiques
 ├── admin.php              # Administration des collections
 ├── login.php, logout.php  # Connexion
 ├── config.php             # Configuration, base de données, migrations
@@ -602,6 +616,7 @@ render_page_toc([
         'personnalites' => 'Personnalités',
         'statistiques'  => 'Statistiques',
         'historique'    => 'Historique',
+        'recapitulatif' => 'Récapitulatif annuel',
         'profil'        => 'Profil',
         'apercu-liens'  => 'Aperçu de lien',
     ],

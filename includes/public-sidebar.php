@@ -28,7 +28,7 @@ $has_profil = ($profil_pseudo !== '' || $profil_bio !== '' ||
 
 // Pages publiques qui embarquent la modale « Qui suis-je ? »
 // (includes/public-profil-modal.php) et peuvent donc afficher le bouton.
-$__profil_pages = ['index.php', 'stats.php', 'historique.php'];
+$__profil_pages = ['index.php', 'stats.php', 'historique.php', 'recapitulatif.php'];
 
 // Couleurs des sections, centralisées dans includes/helpers.php (elles-mêmes
 // le pendant des variables CSS --sidebar-section-* de assets/css/_variables.css).
@@ -155,6 +155,17 @@ $__reviews_public_anime = !is_private_mode($options, 'anime') && !is_hide_review
                        class="sidebar-link <?= $current_page === 'historique.php' ? 'is-active is-active--gray' : '' ?>"
                        data-tooltip="Historique">
                         <img src="https://api.iconify.design/mdi/history.svg?color=<?= $__c_gray ?>" width="22" height="22" alt="">
+                    </a>
+                </li>
+                <?php endif; ?>
+
+                <?php if (empty($options['hide_recap'])): ?>
+                <!-- Récapitulatif annuel -->
+                <li>
+                    <a href="recapitulatif.php"
+                       class="sidebar-link <?= $current_page === 'recapitulatif.php' ? 'is-active is-active--gray' : '' ?>"
+                       data-tooltip="Récapitulatif annuel">
+                        <img src="https://api.iconify.design/mdi/calendar-star.svg?color=<?= $__c_gray ?>" width="22" height="22" alt="">
                     </a>
                 </li>
                 <?php endif; ?>

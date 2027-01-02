@@ -1,7 +1,7 @@
 # Lengas - Gestion de collection de mangas/light-novels et d'animés
 
 ## Description
-Lengas est une application web légère pour gérer et suivre votre collection, répartie en une **Mangathèque** (mangas et light-novels) et une **Animethèque** (animés, renseignés par Anilist) : lecture et visionnage, liste d'envies, prêts, critiques, licences, statistiques, historique et pages publiques pour vos visiteurs.
+Lengas est une application web légère pour gérer et suivre votre collection, répartie en une **Mangathèque** (mangas et light-novels) et une **Animethèque** (animés, renseignés par Anilist) : lecture et visionnage, liste d'envies, prêts, critiques, licences, statistiques, historique, récapitulatif annuel et pages publiques pour vos visiteurs.
 
 La **documentation complète** est intégrée au site : « Outils » → « Documentation ».
 
