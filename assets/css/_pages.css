@@ -128,8 +128,9 @@ body.with-sidebar .logout-container {
 
 /* ── Grille Prêts ──────────────────────────────────────────────────────── */
 /* Dominante verte « Hors collection » : les variables d'accent sont redéfinies
-   pour toute la page (focus, suggestions, cases à cocher, modales…). */
-.loans-page {
+   pour toute la page (focus, suggestions, cases à cocher, modales…).
+   Commun aux prêts et à la liste d'envies. */
+.page-main--green {
     --primary-color: var(--sidebar-section-green);
     --primary-color-rgb: var(--sidebar-section-green-rgb);
     --primary-hover: var(--button-ats-hover);
@@ -438,8 +439,8 @@ body.with-sidebar .logout-container {
     min-width: 22px;
     height: 20px;
     padding: 0 6px;
-    background: rgba(56, 189, 248, 0.12);
-    color: #38bdf8;
+    background: rgba(var(--sidebar-section-green-rgb), 0.12);
+    color: var(--sidebar-section-green);
     border-radius: 10px;
     font-size: 0.76rem;
     font-weight: 700;

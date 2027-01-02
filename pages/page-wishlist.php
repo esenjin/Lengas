@@ -317,6 +317,9 @@ $move_candidates = array_map(function ($s) {
         'thumb'  => series_thumbnail($s),
     ];
 }, $data);
+
+// Icônes de la page : vert de la section « Hors collection » de la sidebar.
+$icon_color = rawurlencode(sidebar_section_color('green'));
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -334,7 +337,7 @@ $move_candidates = array_map(function ($s) {
 
     <?php include 'includes/sidebar.php'; ?>
 
-    <main class="page-main">
+    <main class="page-main page-main--green">
         <div class="page-header">
             <h1>Liste d'envies</h1>
             <p class="page-subtitle">Les séries que vous souhaitez acquérir.</p>
@@ -345,7 +348,7 @@ $move_candidates = array_map(function ($s) {
             <!-- Ajouter une entrée -->
             <section class="wishlist-add-panel">
                 <h2 class="loans-panel-title">
-                    <img src="https://api.iconify.design/mdi/playlist-plus.svg?color=%2338bdf8" width="20" height="20" alt="">
+                    <img src="https://api.iconify.design/mdi/playlist-plus.svg?color=<?= $icon_color ?>" width="20" height="20" alt="">
                     Ajouter à la liste
                 </h2>
 
@@ -438,7 +441,7 @@ $move_candidates = array_map(function ($s) {
             <section class="wishlist-list-panel">
                 <div class="wishlist-list-header">
                     <h2 class="loans-panel-title">
-                        <img src="https://api.iconify.design/mdi/heart-multiple.svg?color=%2338bdf8" width="20" height="20" alt="">
+                        <img src="https://api.iconify.design/mdi/heart-multiple.svg?color=<?= $icon_color ?>" width="20" height="20" alt="">
                         <span>Ma liste <span id="wishlist-count" class="wishlist-count"><?= count($wishlist) ?></span></span>
                     </h2>
                 </div>
@@ -1365,7 +1368,8 @@ $move_candidates = array_map(function ($s) {
             });
 
             const container = document.getElementById('wishlist-list');
-            document.getElementById('wishlist-count').textContent = wishlistData.length;
+            // Séries affichées, filtres et recherche compris.
+            document.getElementById('wishlist-count').textContent = filtered.length;
 
             if (filtered.length === 0) {
                 container.innerHTML = wishlistData.length === 0

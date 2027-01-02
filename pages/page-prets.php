@@ -139,7 +139,7 @@ $icon_color = rawurlencode(sidebar_section_color('green'));
 
     <?php include 'includes/sidebar.php'; ?>
 
-    <main class="page-main loans-page">
+    <main class="page-main page-main--green">
         <div class="page-header">
             <h1>Prêts</h1>
             <p class="page-subtitle">Suivez les tomes et les éditions physiques d'animés que vous avez prêtés à vos amis.</p>
