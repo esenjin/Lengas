@@ -3,10 +3,10 @@
 // ──────────────────────────────────────────────────────────────────────────────
 // Jeu d'icônes disponibles pour les liens personnalisés du menu latéral public.
 // La clé est stockée en base (option custom_button_icon*), la valeur est le nom
-// Iconify (jeu "mdi") utilisé pour construire l'URL de l'icône SVG.
+// de l'icône (jeu « mdi », voir includes/icons.php).
 //
 // Pour ajouter une icône : ajoutez une entrée dans custom_link_icons() (clé =>
-// nom Iconify), le libellé correspondant dans custom_link_icon_labels(), et
+// nom mdi), son fichier SVG dans assets/img/icons/mdi/, le libellé correspondant dans custom_link_icon_labels(), et
 // rattachez la clé à un groupe dans custom_link_icon_groups(). Les clés
 // existantes ne doivent jamais changer : elles sont stockées en base.
 // ──────────────────────────────────────────────────────────────────────────────
@@ -128,7 +128,7 @@ function custom_link_icon_groups(): array {
     ];
 }
 
-// Renvoie le nom Iconify pour une clé donnée (repli sur "link")
+// Renvoie le nom d'icône pour une clé donnée (repli sur "link")
 function custom_link_icon_name(?string $key): string {
     $icons = custom_link_icons();
     return $icons[$key] ?? $icons['link'];
@@ -143,7 +143,7 @@ function custom_link_icon_label(?string $key): string {
 // ──────────────────────────────────────────────────────────────────────────────
 // Couleurs des icônes (palette prédéfinie, accordée au thème — non criardes)
 // La clé est stockée avec chaque lien, la valeur est le code hexadécimal utilisé
-// pour teinter l'icône SVG via l'API Iconify (paramètre ?color=).
+// pour teinter l'icône SVG (icon_url()).
 // ──────────────────────────────────────────────────────────────────────────────
 function custom_link_colors(): array {
     return [

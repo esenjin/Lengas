@@ -31,7 +31,7 @@ $has_anime          = !empty(series_of_type($data, 'anime'));
 $has_babengas        = function_exists('babengas_enabled') && babengas_enabled();
 
 // ── Registre des outils ───────────────────────────────────────────────────
-// Chaque entrée : icône Iconify (mdi/...), nom, description courte, fichier
+// Chaque entrée : icône (assets/img/icons/mdi/), nom, description courte, fichier
 // cible dans pages/outils/, une condition d'affichage facultative, et une
 // couleur thématique (accord avec les couleurs déjà utilisées ailleurs sur le
 // site — rose pour les mangas, bleu pour les animés, brun pour le mutualisé,
@@ -177,14 +177,13 @@ foreach ($tools as $tool) {
     $tools_by_section[$tool['section']][] = $tool;
 }
 
-// Couleurs hexadécimales utilisées pour teinter dynamiquement les icônes
-// Iconify (paramètre ?color=), en accord avec les classes CSS
+// Couleurs hexadécimales des icônes (icon_url()), en accord avec les classes CSS
 // .tools-index-card--<couleur> (voir assets/css/_admin.css).
 $tool_icon_colors = [
-    'pink'   => 'c94e93',
-    'blue'   => '38bdf8',
-    'brown'  => 'b08968',
-    'purple' => 'c084fc',
+    'pink'   => '#c94e93',
+    'blue'   => '#38bdf8',
+    'brown'  => '#b08968',
+    'purple' => '#c084fc',
 ];
 ?>
 <!DOCTYPE html>
@@ -217,7 +216,7 @@ $tool_icon_colors = [
                     <?php foreach ($tools_by_section[$section_key] as $tool): ?>
                         <?php $tool_color = $tool['color'] ?? 'purple'; ?>
                         <a class="tools-index-card tools-index-card--<?= htmlspecialchars($tool_color) ?>" href="<?= htmlspecialchars($tool['href']) ?>">
-                            <img class="tools-index-card-icon" src="https://api.iconify.design/mdi/<?= htmlspecialchars($tool['icon']) ?>.svg?color=%23<?= htmlspecialchars($tool_icon_colors[$tool_color] ?? $tool_icon_colors['purple']) ?>" width="32" height="32" alt="">
+                            <img class="tools-index-card-icon" src="<?= icon_url($tool['icon'], $tool_icon_colors[$tool_color] ?? $tool_icon_colors['purple']) ?>" width="32" height="32" alt="">
                             <div class="tools-index-card-body">
                                 <h3 class="tools-index-card-title"><?= htmlspecialchars($tool['name']) ?></h3>
                                 <p class="tools-index-card-desc"><?= htmlspecialchars($tool['description']) ?></p>

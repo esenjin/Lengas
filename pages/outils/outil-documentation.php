@@ -586,7 +586,7 @@ location ~ \.(db|db-shm|db-wal|zip)$         { deny all; return 404; }</code></p
     <ul>
         <li>Développé avec l'aide de <a href="https://claude.ai/" target="_blank" rel="noopener">Claude</a>.</li>
         <li>API <a href="https://api.mangaupdates.com/" target="_blank" rel="noopener">MangaUpdates</a> et <a href="https://anilist.co/" target="_blank" rel="noopener">Anilist</a>.</li>
-        <li><a href="https://www.jsdelivr.com/" target="_blank" rel="noopener">JSDelivr</a> ; icônes <a href="https://iconify.design/" target="_blank" rel="noopener">Iconify / Material Design Icons</a>.</li>
+        <li><a href="https://www.jsdelivr.com/" target="_blank" rel="noopener">JSDelivr</a> ; icônes <a href="https://pictogrammers.com/library/mdi/" target="_blank" rel="noopener">Material Design Icons</a> (via Iconify), hébergées localement.</li>
         <li><a href="https://git.crystalyx.net/Esenjin_Asakha/Vestikan" target="_blank" rel="noopener">Vestikan</a> et <a href="https://git.crystalyx.net/Esenjin_Asakha/Babengas" target="_blank" rel="noopener">Babengas</a> (facultatifs).</li>
     </ul>
 </section>

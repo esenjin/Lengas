@@ -32,9 +32,9 @@ $__profil_pages = ['index.php', 'stats.php', 'historique.php', 'recapitulatif.ph
 
 // Couleurs des sections, centralisées dans includes/helpers.php (elles-mêmes
 // le pendant des variables CSS --sidebar-section-* de assets/css/_variables.css).
-$__c_manga = rawurlencode(sidebar_section_color('manga'));
-$__c_anime = rawurlencode(sidebar_section_color('anime'));
-$__c_gray  = rawurlencode(sidebar_section_color('gray'));
+$__c_manga = sidebar_section_color('manga');
+$__c_anime = sidebar_section_color('anime');
+$__c_gray  = sidebar_section_color('gray');
 
 // Bouton « Critiques mangas|animés » : affiché uniquement si les critiques
 // sont effectivement consultables publiquement pour cette collection (ni
@@ -62,7 +62,7 @@ $__reviews_public_anime = !is_private_mode($options, 'anime') && !is_hide_review
                     <a href="index.php?type=manga"
                        class="sidebar-link <?= ($current_page === 'index.php' && $__sidebar_type === 'manga' && ($_GET['status_filter'] ?? '') !== 'has_review') ? 'is-active is-active--pink' : '' ?>"
                        data-tooltip="Mangathèque">
-                        <img src="https://api.iconify.design/mdi/bookshelf.svg?color=<?= $__c_manga ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('bookshelf', $__c_manga) ?>" width="22" height="22" alt="">
                     </a>
                 </li>
 
@@ -73,7 +73,7 @@ $__reviews_public_anime = !is_private_mode($options, 'anime') && !is_hide_review
                     <a href="index.php?type=manga&status_filter=has_review"
                        class="sidebar-link <?= ($current_page === 'index.php' && $__sidebar_type === 'manga' && ($_GET['status_filter'] ?? '') === 'has_review') ? 'is-active is-active--pink' : '' ?>"
                        data-tooltip="Critiques mangas">
-                        <img src="https://api.iconify.design/mdi/pencil.svg?color=<?= $__c_manga ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('pencil', $__c_manga) ?>" width="22" height="22" alt="">
                     </a>
                 </li>
                 <?php endif; ?>
@@ -87,7 +87,7 @@ $__reviews_public_anime = !is_private_mode($options, 'anime') && !is_hide_review
                     <a href="personnalites.php"
                        class="sidebar-link <?= $current_page === 'personnalites.php' ? 'is-active is-active--pink' : '' ?>"
                        data-tooltip="Personnalités">
-                        <img src="https://api.iconify.design/mdi/account-group.svg?color=<?= $__c_manga ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('account-group', $__c_manga) ?>" width="22" height="22" alt="">
                     </a>
                 </li>
                 <?php endif; ?>
@@ -104,7 +104,7 @@ $__reviews_public_anime = !is_private_mode($options, 'anime') && !is_hide_review
                     <a href="index.php?type=anime"
                        class="sidebar-link <?= ($current_page === 'index.php' && $__sidebar_type === 'anime' && ($_GET['status_filter'] ?? '') !== 'has_review') ? 'is-active is-active--blue' : '' ?>"
                        data-tooltip="Animethèque">
-                        <img src="https://api.iconify.design/mdi/television-classic.svg?color=<?= $__c_anime ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('television-classic', $__c_anime) ?>" width="22" height="22" alt="">
                     </a>
                 </li>
 
@@ -114,7 +114,7 @@ $__reviews_public_anime = !is_private_mode($options, 'anime') && !is_hide_review
                     <a href="index.php?type=anime&status_filter=has_review"
                        class="sidebar-link <?= ($current_page === 'index.php' && $__sidebar_type === 'anime' && ($_GET['status_filter'] ?? '') === 'has_review') ? 'is-active is-active--blue' : '' ?>"
                        data-tooltip="Critiques animés">
-                        <img src="https://api.iconify.design/mdi/pencil.svg?color=<?= $__c_anime ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('pencil', $__c_anime) ?>" width="22" height="22" alt="">
                     </a>
                 </li>
                 <?php endif; ?>
@@ -134,7 +134,7 @@ $__reviews_public_anime = !is_private_mode($options, 'anime') && !is_hide_review
                                 class="sidebar-link"
                                 id="open-profil-modal"
                                 data-tooltip="Qui suis-je ?">
-                            <img src="https://api.iconify.design/mdi/account-circle.svg?color=<?= $__c_gray ?>" width="22" height="22" alt="">
+                            <img src="<?= icon_url('account-circle', $__c_gray) ?>" width="22" height="22" alt="">
                         </button>
                     </li>
                 <?php endif; ?>
@@ -144,7 +144,7 @@ $__reviews_public_anime = !is_private_mode($options, 'anime') && !is_hide_review
                     <a href="stats.php"
                        class="sidebar-link <?= $current_page === 'stats.php' ? 'is-active is-active--gray' : '' ?>"
                        data-tooltip="Statistiques">
-                        <img src="https://api.iconify.design/mdi/chart-bar.svg?color=<?= $__c_gray ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('chart-bar', $__c_gray) ?>" width="22" height="22" alt="">
                     </a>
                 </li>
 
@@ -154,7 +154,7 @@ $__reviews_public_anime = !is_private_mode($options, 'anime') && !is_hide_review
                     <a href="historique.php"
                        class="sidebar-link <?= $current_page === 'historique.php' ? 'is-active is-active--gray' : '' ?>"
                        data-tooltip="Historique">
-                        <img src="https://api.iconify.design/mdi/history.svg?color=<?= $__c_gray ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('history', $__c_gray) ?>" width="22" height="22" alt="">
                     </a>
                 </li>
                 <?php endif; ?>
@@ -165,7 +165,7 @@ $__reviews_public_anime = !is_private_mode($options, 'anime') && !is_hide_review
                     <a href="recapitulatif.php"
                        class="sidebar-link <?= $current_page === 'recapitulatif.php' ? 'is-active is-active--gray' : '' ?>"
                        data-tooltip="Récapitulatif annuel">
-                        <img src="https://api.iconify.design/mdi/calendar-star.svg?color=<?= $__c_gray ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('calendar-star', $__c_gray) ?>" width="22" height="22" alt="">
                     </a>
                 </li>
                 <?php endif; ?>
@@ -177,7 +177,7 @@ $__reviews_public_anime = !is_private_mode($options, 'anime') && !is_hide_review
                                 class="sidebar-link"
                                 id="open-legend-modal"
                                 data-tooltip="Légende">
-                            <img src="https://api.iconify.design/mdi/information-outline.svg?color=<?= $__c_gray ?>" width="22" height="22" alt="">
+                            <img src="<?= icon_url('information-outline', $__c_gray) ?>" width="22" height="22" alt="">
                         </button>
                     </li>
                 <?php endif; ?>
@@ -192,16 +192,14 @@ $__reviews_public_anime = !is_private_mode($options, 'anime') && !is_hide_review
             <ul class="sidebar-section-items" role="list">
 
                 <?php foreach ($custom_links as $link):
-                    $icon_name = str_replace(':', '/', custom_link_icon_name($link['icon']));
-                    $icon_hex  = custom_link_color_hex($link['color']);
-                    $icon_col  = rawurlencode($icon_hex); // ex. %23f87171
+                    $icon_url = icon_url(custom_link_icon_name($link['icon']), custom_link_color_hex($link['color']));
                 ?>
                     <li>
                         <a href="<?= htmlspecialchars($link['url']) ?>"
                            class="sidebar-link"
                            data-tooltip="<?= htmlspecialchars($link['name']) ?>"
                            target="_blank" rel="noopener">
-                            <img src="https://api.iconify.design/<?= $icon_name ?>.svg?color=<?= $icon_col ?>" width="22" height="22" alt="">
+                            <img src="<?= $icon_url ?>" width="22" height="22" alt="">
                         </a>
                     </li>
                 <?php endforeach; ?>
@@ -220,7 +218,7 @@ $__reviews_public_anime = !is_private_mode($options, 'anime') && !is_hide_review
             <a href="admin.php"
                class="sidebar-link"
                data-tooltip="Administration">
-                <img src="https://api.iconify.design/mdi/lock.svg?color=%23fb923c" width="22" height="22" alt="">
+                <img src="<?= icon_url('lock', '#fb923c') ?>" width="22" height="22" alt="">
             </a>
         </li>
 

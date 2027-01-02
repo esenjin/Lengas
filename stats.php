@@ -335,11 +335,11 @@ $anime_chart_payload = [
         <?php if ($has_anime): ?>
         <div class="stats-tabs" role="tablist">
             <button type="button" class="stats-tab stats-tab--active" data-stats-tab="manga" role="tab" aria-selected="true">
-                <img src="https://api.iconify.design/mdi/bookshelf.svg?color=%23c94e93" width="16" height="16" alt="">
+                <img src="<?= icon_url('bookshelf', '#c94e93') ?>" width="16" height="16" alt="">
                 Mangathèque
             </button>
             <button type="button" class="stats-tab" data-stats-tab="anime" role="tab" aria-selected="false">
-                <img src="https://api.iconify.design/mdi/television-classic.svg?color=%2338bdf8" width="16" height="16" alt="">
+                <img src="<?= icon_url('television-classic', '#38bdf8') ?>" width="16" height="16" alt="">
                 Animethèque
             </button>
         </div>
@@ -368,20 +368,20 @@ $anime_chart_payload = [
                 ];
                 foreach ($kpis as [$label, $val, $icon]): ?>
                     <div class="kpi-card">
-                        <img class="kpi-icon" src="https://api.iconify.design/<?= str_replace(':', '/', $icon) ?>.svg?color=%23c084fc" width="22" height="22" alt="">
+                        <img class="kpi-icon" src="<?= icon_url($icon, '#c084fc') ?>" width="22" height="22" alt="">
                         <div class="kpi-value"><?= number_format($val, 0, ',', ' ') ?></div>
                         <div class="kpi-label"><?= $label ?></div>
                     </div>
                 <?php endforeach; ?>
                 <?php if (!$hide_mature): ?>
                     <div class="kpi-card">
-                        <img class="kpi-icon" src="https://api.iconify.design/mdi/alert-octagon.svg?color=%23e879c6" width="22" height="22" alt="">
+                        <img class="kpi-icon" src="<?= icon_url('alert-octagon', '#e879c6') ?>" width="22" height="22" alt="">
                         <div class="kpi-value"><?= $stats['mature_series'] ?></div>
                         <div class="kpi-label">Séries matures</div>
                     </div>
                 <?php endif; ?>
                 <div class="kpi-card kpi-accent">
-                    <img class="kpi-icon" src="https://api.iconify.design/mdi/book-open-page-variant.svg?color=%2334d399" width="22" height="22" alt="">
+                    <img class="kpi-icon" src="<?= icon_url('book-open-page-variant', '#34d399') ?>" width="22" height="22" alt="">
                     <div class="kpi-value"><?= $stats['elsewhere_series'] ?></div>
                     <div class="kpi-label">Séries lues ailleurs</div>
                 </div>
@@ -755,26 +755,26 @@ $anime_chart_payload = [
                 ];
                 foreach ($anime_kpis as [$label, $val, $icon]): ?>
                     <div class="kpi-card kpi-card--anime">
-                        <img class="kpi-icon" src="https://api.iconify.design/<?= str_replace(':', '/', $icon) ?>.svg?color=%2338bdf8" width="22" height="22" alt="">
+                        <img class="kpi-icon" src="<?= icon_url($icon, '#38bdf8') ?>" width="22" height="22" alt="">
                         <div class="kpi-value"><?= number_format($val, 0, ',', ' ') ?></div>
                         <div class="kpi-label"><?= $label ?></div>
                     </div>
                 <?php endforeach; ?>
                 <?php if (!$hide_mature): ?>
                     <div class="kpi-card kpi-card--anime">
-                        <img class="kpi-icon" src="https://api.iconify.design/mdi/alert-octagon.svg?color=%23e879c6" width="22" height="22" alt="">
+                        <img class="kpi-icon" src="<?= icon_url('alert-octagon', '#e879c6') ?>" width="22" height="22" alt="">
                         <div class="kpi-value"><?= $anime_stats['mature_series'] ?></div>
                         <div class="kpi-label">Séries matures</div>
                     </div>
                 <?php endif; ?>
                 <div class="kpi-card kpi-card--anime kpi-accent">
-                    <img class="kpi-icon" src="https://api.iconify.design/mdi/replay.svg?color=%2334d399" width="22" height="22" alt="">
+                    <img class="kpi-icon" src="<?= icon_url('replay', '#34d399') ?>" width="22" height="22" alt="">
                     <div class="kpi-value"><?= $anime_stats['rewatched_series'] ?></div>
                     <div class="kpi-label">Séries revisionnées</div>
                 </div>
                 <?php if ($anime_stats['physical_editions_total'] > 0): ?>
                     <div class="kpi-card kpi-card--anime">
-                        <img class="kpi-icon" src="https://api.iconify.design/mdi/disc.svg?color=%2338bdf8" width="22" height="22" alt="">
+                        <img class="kpi-icon" src="<?= icon_url('disc', '#38bdf8') ?>" width="22" height="22" alt="">
                         <div class="kpi-value"><?= $anime_stats['physical_editions_total'] ?></div>
                         <div class="kpi-label">Éditions physiques<?php if ($anime_stats['physical_editions_series'] > 0): ?> <em>(<?= $plural($anime_stats['physical_editions_series'], 'série') ?>)</em><?php endif; ?></div>
                     </div>

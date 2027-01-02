@@ -424,7 +424,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_options'])) {
                     $icon  = $tpl ? 'link' : ($link['icon'] ?? 'link');
                     $color = $tpl ? custom_link_default_color() : ($link['color'] ?? custom_link_default_color());
                     $icon_hex = custom_link_color_hex($color);
-                    $icon_url = 'https://api.iconify.design/' . str_replace(':', '/', custom_link_icon_name($icon)) . '.svg?color=' . rawurlencode($icon_hex);
+                    $icon_url = icon_url(custom_link_icon_name($icon), $icon_hex);
                     // Attribut name : vide dans le gabarit (activé au clonage par le JS)
                     $n = function (string $field) use ($tpl): string {
                         return $tpl ? '' : ' name="custom_link_' . $field . '[]"';
@@ -752,14 +752,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_options'])) {
                         <div class="icon-picker-grid">
                             <?php foreach ($__keys as $__key):
                                 $__lbl  = custom_link_icon_label($__key);
-                                $__name = str_replace(':', '/', custom_link_icon_name($__key)); ?>
+                                $__name = custom_link_icon_name($__key); ?>
                                 <button type="button" class="icon-picker-item"
                                         data-key="<?= htmlspecialchars($__key) ?>"
                                         data-label="<?= htmlspecialchars($__lbl) ?>"
                                         data-icon-path="<?= htmlspecialchars($__name) ?>"
                                         data-search="<?= htmlspecialchars(mb_strtolower($__lbl . ' ' . $__key)) ?>"
                                         title="<?= htmlspecialchars($__lbl) ?>">
-                                    <img src="https://api.iconify.design/<?= $__name ?>.svg?color=%23d4d4e8"
+                                    <img src="<?= icon_url($__name, '#d4d4e8') ?>"
                                          width="24" height="24" alt="" loading="lazy">
                                     <span><?= htmlspecialchars($__lbl) ?></span>
                                 </button>
@@ -787,6 +787,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_options'])) {
     });
     </script>
 
+    <?= icon_js_tag(custom_link_icons()) ?>
     <script>
     // ── Liens personnalisés : ajout / suppression + sélecteur icône & couleur ─
     (function () {
@@ -807,8 +808,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_options'])) {
         if (!list || !modal) return;
 
         function hex(colorKey) { return COLORS[colorKey] || COLORS[DEFAULT_COLOR]; }
-        function iconUrl(path, colorKey) {
-            return 'https://api.iconify.design/' + path + '.svg?color=' + encodeURIComponent(hex(colorKey));
+        function iconUrl(name, colorKey) {
+            return window.iconUrl(name, hex(colorKey));
         }
 
         // ── Gestion des cartes de liens ──────────────────────────────────────
@@ -932,7 +933,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_options'])) {
             var iconKey  = activeCard.querySelector('.cl-icon').value || 'link';
             var colorKey = currentColor();
             var item = modal.querySelector('.icon-picker-item[data-key="' + iconKey + '"]');
-            var path = item ? item.dataset.iconPath : 'mdi/link-variant';
+            var path = item ? item.dataset.iconPath : 'mdi:link-variant';
             var img  = activeCard.querySelector('.custom-icon-preview');
             if (img) img.src = iconUrl(path, colorKey);
         }

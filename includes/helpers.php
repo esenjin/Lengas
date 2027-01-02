@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/icons.php'; // icon_url() : icônes hébergées localement
+
 // ──────────────────────────────────────────────────────────────────────────────
 // REGISTRE CENTRAL DES TYPES DE SÉRIES
 // ──────────────────────────────────────────────────────────────────────────────
@@ -314,7 +316,7 @@ function type_color($type): string {
     return series_type_registry()[series_type($type)]['color'];
 }
 
-// Nom d'icône Iconify associé à un type (ex. « mdi:bookshelf »).
+// Nom d'icône associé à un type (ex. « mdi:bookshelf »).
 function type_icon($type): string {
     return series_type_registry()[series_type($type)]['icon'];
 }
@@ -401,15 +403,16 @@ function series_types_for_js(): array {
 // Couleurs des sections de la sidebar (admin + public)
 // ──────────────────────────────────────────────────────────────────────────────
 // Seule source de vérité pour les couleurs d'icônes de la sidebar (utilisées
-// dans les URL Iconify, qui ont besoin d'une valeur hexadécimale résolue et non
+// dans icon_url(), qui a besoin d'une valeur hexadécimale résolue et non
 // d'une variable CSS). Ces couleurs sont le pendant PHP des variables CSS
 // --sidebar-section-* définies dans assets/css/_variables.css /
 // _variables-light.css : mangas et animés reprennent celles du registre de
 // types (déjà la même couleur que les titres de série), les quatre autres
 // sont propres à la sidebar.
 //
-// ⚠️ Ces valeurs sont pour l'instant fixes (thème sombre) : les URL Iconify ne
-// peuvent pas suivre le thème choisi par l'utilisateur comme le fait le CSS.
+// ⚠️ Ces valeurs sont pour l'instant fixes (thème sombre) : les icônes,
+// insérées en images, ne peuvent pas suivre le thème choisi par l'utilisateur
+// comme le fait le CSS.
 // C'est un compromis assumé — l'essentiel (une seule couleur par section,
 // définie à un seul endroit) est respecté.
 function sidebar_section_colors(): array {

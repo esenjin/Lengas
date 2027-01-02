@@ -253,13 +253,13 @@
                 </div>
                 <div class="license-series-row-actions">
                     <button type="button" class="license-series-move-btn" data-move="up" title="Monter" ${index === 0 ? 'disabled' : ''}>
-                        <img src="https://api.iconify.design/mdi/chevron-up.svg?color=%23d4d4e8" width="18" height="18" alt="">
+                        <img src="${window.iconUrl('chevron-up', '#d4d4e8')}" width="18" height="18" alt="">
                     </button>
                     <button type="button" class="license-series-move-btn" data-move="down" title="Descendre" ${index === currentSeries.length - 1 ? 'disabled' : ''}>
-                        <img src="https://api.iconify.design/mdi/chevron-down.svg?color=%23d4d4e8" width="18" height="18" alt="">
+                        <img src="${window.iconUrl('chevron-down', '#d4d4e8')}" width="18" height="18" alt="">
                     </button>
                     <button type="button" class="license-series-remove-btn" title="Retirer de la licence">
-                        <img src="https://api.iconify.design/mdi/close.svg?color=%23f87171" width="18" height="18" alt="">
+                        <img src="${window.iconUrl('close', '#f87171')}" width="18" height="18" alt="">
                     </button>
                 </div>
             `;

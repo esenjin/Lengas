@@ -93,7 +93,7 @@ if (!isset($has_profil)) {
                 ?>
                     <div class="profil-highlights-group" style="--type-color: <?= htmlspecialchars($__color) ?>">
                         <h4 class="profil-highlights-title">
-                            <img src="https://api.iconify.design/<?= str_replace(':', '/', type_icon($__ht)) ?>.svg?color=<?= rawurlencode($__color) ?>" width="16" height="16" alt="">
+                            <img src="<?= icon_url(type_icon($__ht), $__color) ?>" width="16" height="16" alt="">
                             <?= htmlspecialchars(type_vocab($__ht, 'collection')) ?>
                         </h4>
                         <div class="profil-highlights-row">
@@ -146,13 +146,12 @@ if (!isset($has_profil)) {
                 <h3 class="profil-modal-section-title">Liens sociaux</h3>
                 <div class="profil-modal-social-links">
                 <?php foreach ($profil_social as $__link):
-                    $__icon_name = str_replace(':', '/', custom_link_icon_name($__link['icon']));
-                    $__icon_col  = rawurlencode(custom_link_color_hex($__link['color'])); ?>
+                    $__icon_url = icon_url(custom_link_icon_name($__link['icon']), custom_link_color_hex($__link['color'])); ?>
                     <a href="<?= htmlspecialchars($__link['url']) ?>"
                        class="profil-social-link"
                        target="_blank" rel="noopener"
                        title="<?= htmlspecialchars($__link['name']) ?>">
-                        <img src="https://api.iconify.design/<?= $__icon_name ?>.svg?color=<?= $__icon_col ?>" width="22" height="22" alt="">
+                        <img src="<?= $__icon_url ?>" width="22" height="22" alt="">
                         <span><?= htmlspecialchars($__link['name']) ?></span>
                     </a>
                 <?php endforeach; ?>

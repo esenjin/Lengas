@@ -304,7 +304,7 @@ foreach (series_type_keys() as $__t) {
                     ?>
                     <div class="highlights-group" data-highlight-type="<?= htmlspecialchars($__t) ?>">
                         <h4 class="highlights-group-title" style="--type-color: <?= htmlspecialchars($__color) ?>">
-                            <img src="https://api.iconify.design/<?= str_replace(':', '/', type_icon($__t)) ?>.svg?color=<?= rawurlencode($__color) ?>" width="18" height="18" alt="">
+                            <img src="<?= icon_url(type_icon($__t), $__color) ?>" width="18" height="18" alt="">
                             <?= htmlspecialchars($__vocab['collection']) ?>
                             <span class="highlights-count"><span class="highlights-count-value">0</span>/<?= series_highlights_max() ?></span>
                         </h4>
@@ -349,7 +349,7 @@ foreach (series_type_keys() as $__t) {
                     $icon  = $tpl ? 'link' : ($link['icon'] ?? 'link');
                     $color = $tpl ? custom_link_default_color() : ($link['color'] ?? custom_link_default_color());
                     $icon_hex = custom_link_color_hex($color);
-                    $icon_url = 'https://api.iconify.design/' . str_replace(':', '/', custom_link_icon_name($icon)) . '.svg?color=' . rawurlencode($icon_hex);
+                    $icon_url = icon_url(custom_link_icon_name($icon), $icon_hex);
                     $n = function (string $field) use ($tpl): string {
                         return $tpl ? '' : ' name="social_link_' . $field . '[]"';
                     };
@@ -439,14 +439,14 @@ foreach (series_type_keys() as $__t) {
                         <div class="icon-picker-grid">
                             <?php foreach ($__keys as $__key):
                                 $__lbl  = custom_link_icon_label($__key);
-                                $__name = str_replace(':', '/', custom_link_icon_name($__key)); ?>
+                                $__name = custom_link_icon_name($__key); ?>
                                 <button type="button" class="icon-picker-item"
                                         data-key="<?= htmlspecialchars($__key) ?>"
                                         data-label="<?= htmlspecialchars($__lbl) ?>"
                                         data-icon-path="<?= htmlspecialchars($__name) ?>"
                                         data-search="<?= htmlspecialchars(mb_strtolower($__lbl . ' ' . $__key)) ?>"
                                         title="<?= htmlspecialchars($__lbl) ?>">
-                                    <img src="https://api.iconify.design/<?= $__name ?>.svg?color=%23d4d4e8"
+                                    <img src="<?= icon_url($__name, '#d4d4e8') ?>"
                                          width="24" height="24" alt="" loading="lazy">
                                     <span><?= htmlspecialchars($__lbl) ?></span>
                                 </button>
@@ -496,6 +496,7 @@ foreach (series_type_keys() as $__t) {
         window.highlightsMax = <?= json_encode(series_highlights_max()) ?>;
     </script>
     <?= asset_js_tag('assets/js/admin/main.js') ?>
+    <?= icon_js_tag(custom_link_icons()) ?>
     <?= asset_js_tag('assets/js/admin/profil.js') ?>
     <?= asset_js_tag('assets/js/admin/highlights.js') ?>
     <?= asset_js_tag('assets/js/admin/page-toc.js') ?>

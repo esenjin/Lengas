@@ -334,8 +334,9 @@
         if (!list || !modal) return;
 
         function hex(colorKey) { return COLORS[colorKey] || COLORS[DEFAULT_COLOR]; }
-        function iconUrl(path, colorKey) {
-            return 'https://api.iconify.design/' + path + '.svg?color=' + encodeURIComponent(hex(colorKey));
+        // window.iconUrl : déclarée par la page (icon_js_tag(), includes/icons.php).
+        function iconUrl(name, colorKey) {
+            return window.iconUrl(name, hex(colorKey));
         }
 
         function refreshEmpty() {
@@ -455,7 +456,7 @@
             const iconKey  = activeCard.querySelector('.cl-icon').value || 'link';
             const colorKey = currentColor();
             const item = modal.querySelector('.icon-picker-item[data-key="' + iconKey + '"]');
-            const path = item ? item.dataset.iconPath : 'mdi/link-variant';
+            const path = item ? item.dataset.iconPath : 'mdi:link-variant';
             const img  = activeCard.querySelector('.custom-icon-preview');
             if (img) img.src = iconUrl(path, colorKey);
         }

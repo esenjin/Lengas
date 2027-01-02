@@ -319,7 +319,7 @@ $move_candidates = array_map(function ($s) {
 }, $data);
 
 // Icônes de la page : vert de la section « Hors collection » de la sidebar.
-$icon_color = rawurlencode(sidebar_section_color('green'));
+$icon_color = sidebar_section_color('green');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -348,18 +348,18 @@ $icon_color = rawurlencode(sidebar_section_color('green'));
             <!-- Ajouter une entrée -->
             <section class="wishlist-add-panel">
                 <h2 class="loans-panel-title">
-                    <img src="https://api.iconify.design/mdi/playlist-plus.svg?color=<?= $icon_color ?>" width="20" height="20" alt="">
+                    <img src="<?= icon_url('playlist-plus', $icon_color) ?>" width="20" height="20" alt="">
                     Ajouter à la liste
                 </h2>
 
                 <!-- Bascule de type : conditionne les champs affichés ci-dessous. -->
                 <div class="wishlist-type-toggle" id="wishlist-type-toggle" role="tablist">
                     <button type="button" class="wishlist-type-btn is-active" data-type="manga" role="tab" aria-selected="true">
-                        <img src="https://api.iconify.design/mdi/bookshelf.svg?color=%23c94e93" width="16" height="16" alt="">
+                        <img src="<?= icon_url('bookshelf', '#c94e93') ?>" width="16" height="16" alt="">
                         Manga
                     </button>
                     <button type="button" class="wishlist-type-btn" data-type="anime" role="tab" aria-selected="false">
-                        <img src="https://api.iconify.design/mdi/television-classic.svg?color=%2338bdf8" width="16" height="16" alt="">
+                        <img src="<?= icon_url('television-classic', '#38bdf8') ?>" width="16" height="16" alt="">
                         Animé
                     </button>
                 </div>
@@ -376,7 +376,7 @@ $icon_color = rawurlencode(sidebar_section_color('green'));
                          préremplie avec ce qui a déjà été saisi ci-dessus (vignette,
                          contributeurs supplémentaires, liens MangaUpdates / Manga News). -->
                     <button type="button" id="open-wishlist-entry-modal" class="button button-opt wishlist-full-entry-btn">
-                        <img src="https://api.iconify.design/mdi/card-account-details-outline.svg?color=currentColor" width="16" height="16" alt="">
+                        <img src="<?= icon_url('card-account-details-outline') ?>" width="16" height="16" alt="">
                         Fiche complète…
                     </button>
                 </div>
@@ -427,7 +427,7 @@ $icon_color = rawurlencode(sidebar_section_color('green'));
                             <span class="wishlist-move-selected-meta" id="wishlist-move-selected-meta"></span>
                         </div>
                         <button type="button" class="button-icon" id="wishlist-move-clear-btn" title="Changer de série" aria-label="Changer de série">
-                            <img src="https://api.iconify.design/mdi/close.svg?color=%23f87171" width="18" height="18" alt="">
+                            <img src="<?= icon_url('close', '#f87171') ?>" width="18" height="18" alt="">
                         </button>
                     </div>
 
@@ -441,7 +441,7 @@ $icon_color = rawurlencode(sidebar_section_color('green'));
             <section class="wishlist-list-panel">
                 <div class="wishlist-list-header">
                     <h2 class="loans-panel-title">
-                        <img src="https://api.iconify.design/mdi/heart-multiple.svg?color=<?= $icon_color ?>" width="20" height="20" alt="">
+                        <img src="<?= icon_url('heart-multiple', $icon_color) ?>" width="20" height="20" alt="">
                         <span>Ma liste <span id="wishlist-count" class="wishlist-count"><?= count($wishlist) ?></span></span>
                     </h2>
                 </div>
@@ -673,6 +673,7 @@ $icon_color = rawurlencode(sidebar_section_color('green'));
     </script>
     <?= asset_js_tag('assets/js/admin/autocomplete.js') ?>
     <?= asset_js_tag('assets/js/admin/contributors.js') ?>
+    <?= icon_js_tag(['bookshelf', 'pencil', 'heart-off']) ?>
     <script>
         // Registre des types (libellés, couleurs) : seule source de vérité,
         // partagée avec admin.php et index.php. Aucun libellé ni couleur ne
@@ -1265,7 +1266,7 @@ $icon_color = rawurlencode(sidebar_section_color('green'));
         // ─────────────────────────────────────────────────────────────────────
         // Réinitialisé à « les deux » à chaque visite (pas de mémorisation),
         // à l'image du filtre de type de la page « Critiques ».
-        const ICON = (name, color) => `<img src="https://api.iconify.design/mdi/${name}.svg?color=${encodeURIComponent(color)}" width="18" height="18" alt="">`;
+        const ICON = (name, color) => `<img src="${iconUrl(name, color)}" width="18" height="18" alt="">`;
 
         // Libellé « auteur / studio » d'une carte.
         function wishlistCardMeta(item) {

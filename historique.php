@@ -293,7 +293,7 @@ function history_render_day(array $day): string {
                         <div class="history-card-info">
                             <p class="history-card-name"><?= htmlspecialchars($series['name']) ?></p>
                             <p class="history-card-items history-card-items--reread">
-                                <img src="https://api.iconify.design/mdi/repeat.svg?color=%23808090" width="14" height="14" alt="" class="history-reread-icon">
+                                <img src="<?= icon_url('repeat', '#808090') ?>" width="14" height="14" alt="" class="history-reread-icon">
                                 <?= htmlspecialchars(ucfirst($entry['label'])) ?>
                             </p>
                         </div>
@@ -393,11 +393,11 @@ $has_more = $total_days > $days_per_page;
                     Tout
                 </button>
                 <button type="button" class="history-type-btn <?= $type_filter === 'manga' ? 'is-active' : '' ?>" data-history-type="manga" style="--type-color: <?= htmlspecialchars(type_color('manga')) ?>">
-                    <img src="https://api.iconify.design/mdi/bookshelf.svg?color=<?= rawurlencode(type_color('manga')) ?>" width="16" height="16" alt="">
+                    <img src="<?= icon_url('bookshelf', type_color('manga')) ?>" width="16" height="16" alt="">
                     Mangathèque
                 </button>
                 <button type="button" class="history-type-btn <?= $type_filter === 'anime' ? 'is-active' : '' ?>" data-history-type="anime" style="--type-color: <?= htmlspecialchars(type_color('anime')) ?>">
-                    <img src="https://api.iconify.design/mdi/television-classic.svg?color=<?= rawurlencode(type_color('anime')) ?>" width="16" height="16" alt="">
+                    <img src="<?= icon_url('television-classic', type_color('anime')) ?>" width="16" height="16" alt="">
                     Animethèque
                 </button>
             </div>

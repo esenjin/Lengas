@@ -121,7 +121,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['loan_action'])) {
 }
 
 // Icônes de la page : vert de la section « Hors collection » de la sidebar.
-$icon_color = rawurlencode(sidebar_section_color('green'));
+$icon_color = sidebar_section_color('green');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -150,7 +150,7 @@ $icon_color = rawurlencode(sidebar_section_color('green'));
             <!-- Panneau : prêter un ou plusieurs tomes -->
             <section class="loans-panel">
                 <h2 class="loans-panel-title">
-                    <img src="https://api.iconify.design/mdi/book-arrow-right.svg?color=<?= $icon_color ?>" width="20" height="20" alt="">
+                    <img src="<?= icon_url('book-arrow-right', $icon_color) ?>" width="20" height="20" alt="">
                     Prêter des tomes
                 </h2>
                 <form id="add-loan-form" class="loans-form" autocomplete="off">
@@ -183,7 +183,7 @@ $icon_color = rawurlencode(sidebar_section_color('green'));
             <!-- Panneau : prêter une édition physique d'animé -->
             <section class="loans-panel">
                 <h2 class="loans-panel-title">
-                    <img src="https://api.iconify.design/mdi/disc.svg?color=<?= $icon_color ?>" width="20" height="20" alt="">
+                    <img src="<?= icon_url('disc', $icon_color) ?>" width="20" height="20" alt="">
                     Prêter une édition physique d'animé
                 </h2>
                 <?php if (empty($lendable_anime)): ?>
@@ -214,7 +214,7 @@ $icon_color = rawurlencode(sidebar_section_color('green'));
             <section class="loans-panel loans-panel--full">
                 <div class="loans-list-header">
                     <h2 class="loans-panel-title">
-                        <img src="https://api.iconify.design/mdi/format-list-bulleted.svg?color=<?= $icon_color ?>" width="20" height="20" alt="">
+                        <img src="<?= icon_url('format-list-bulleted', $icon_color) ?>" width="20" height="20" alt="">
                         Prêts en cours
                     </h2>
                     <input type="text" id="loan-search" class="loans-search-input" placeholder="Filtrer par série ou emprunteur…" autocomplete="off">

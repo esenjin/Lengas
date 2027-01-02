@@ -42,5 +42,5 @@ Passages recommandés (non obligatoires) : [3.3.0](https://git.crystalyx.net/Ese
 
 ## Crédits
 - Développé avec l'aide de [Claude](https://claude.ai/)
-- API [MangaUpdates](https://api.mangaupdates.com/) et [Anilist](https://anilist.co/), [JSDelivr](https://www.jsdelivr.com/), icônes [Iconify / Material Design Icons](https://iconify.design/)
+- API [MangaUpdates](https://api.mangaupdates.com/) et [Anilist](https://anilist.co/), [JSDelivr](https://www.jsdelivr.com/), icônes [Material Design Icons](https://pictogrammers.com/library/mdi/) (via Iconify)
 - Facultatifs : connexion SSO [Vestikan](https://git.crystalyx.net/Esenjin_Asakha/Vestikan) et extension Docker [Babengas](https://git.crystalyx.net/Esenjin_Asakha/Babengas)

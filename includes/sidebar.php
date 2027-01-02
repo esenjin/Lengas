@@ -39,12 +39,12 @@ $__sidebar_is_backlog = in_array($__sidebar_status_filter, [$__sidebar_backlog_t
 
 // Couleurs des sections, centralisées dans includes/helpers.php (elles-mêmes
 // le pendant des variables CSS --sidebar-section-* de assets/css/_variables.css).
-$__c_manga  = rawurlencode(sidebar_section_color('manga'));
-$__c_anime  = rawurlencode(sidebar_section_color('anime'));
-$__c_green  = rawurlencode(sidebar_section_color('green'));
-$__c_brown  = rawurlencode(sidebar_section_color('brown'));
-$__c_gray   = rawurlencode(sidebar_section_color('gray'));
-$__c_orange = rawurlencode(sidebar_section_color('orange'));
+$__c_manga  = sidebar_section_color('manga');
+$__c_anime  = sidebar_section_color('anime');
+$__c_green  = sidebar_section_color('green');
+$__c_brown  = sidebar_section_color('brown');
+$__c_gray   = sidebar_section_color('gray');
+$__c_orange = sidebar_section_color('orange');
 
 require_once __DIR__ . '/version_check.php';
 $__newer_versions = lengas_newer_versions();
@@ -67,7 +67,7 @@ $__newer_versions = lengas_newer_versions();
                     <a href="<?= $base ?>admin.php?type=manga"
                        class="sidebar-link <?= ($current_page === 'admin.php' && $__sidebar_type === 'manga' && !$__sidebar_is_backlog) ? 'is-active is-active--pink' : '' ?>"
                        data-tooltip="Mangathèque">
-                        <img src="https://api.iconify.design/mdi/bookshelf.svg?color=<?= $__c_manga ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('bookshelf', $__c_manga) ?>" width="22" height="22" alt="">
                     </a>
                 </li>
 
@@ -82,7 +82,7 @@ $__newer_versions = lengas_newer_versions();
                             data-modal-trigger="open-add-series-modal"
                             data-modal-needs-type="manga"
                             data-admin-redirect="<?= $base ?>admin.php?type=manga">
-                        <img src="https://api.iconify.design/mdi/book-plus.svg?color=<?= $__c_manga ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('book-plus', $__c_manga) ?>" width="22" height="22" alt="">
                     </button>
                 </li>
 
@@ -95,7 +95,7 @@ $__newer_versions = lengas_newer_versions();
                             data-modal-trigger="open-add-multiple-volumes-modal"
                             data-modal-needs-type="manga"
                             data-admin-redirect="<?= $base ?>admin.php?type=manga">
-                        <img src="https://api.iconify.design/mdi/book-plus-multiple.svg?color=<?= $__c_manga ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('book-plus-multiple', $__c_manga) ?>" width="22" height="22" alt="">
                     </button>
                 </li>
 
@@ -107,7 +107,7 @@ $__newer_versions = lengas_newer_versions();
                     <a href="<?= $base ?>admin.php?type=manga&status_filter=<?= urlencode($__sidebar_backlog_tokens_manga) ?>&sort_by=read_at&sort_order=desc"
                        class="sidebar-link <?= ($current_page === 'admin.php' && $__sidebar_type === 'manga' && $__sidebar_is_backlog) ? 'is-active is-active--pink' : '' ?>"
                        data-tooltip="Mangas à lire">
-                        <img src="https://api.iconify.design/mdi/book-clock.svg?color=<?= $__c_manga ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('book-clock', $__c_manga) ?>" width="22" height="22" alt="">
                     </a>
                 </li>
 
@@ -121,7 +121,7 @@ $__newer_versions = lengas_newer_versions();
                        class="sidebar-link <?= $current_page === 'personnalites.php' ? 'is-active is-active--pink' : '' ?>"
                        data-tooltip="Personnalités"
                        target="_blank">
-                        <img src="https://api.iconify.design/mdi/account-group.svg?color=<?= $__c_manga ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('account-group', $__c_manga) ?>" width="22" height="22" alt="">
                     </a>
                 </li>
 
@@ -137,7 +137,7 @@ $__newer_versions = lengas_newer_versions();
                     <a href="<?= $base ?>admin.php?type=anime"
                        class="sidebar-link <?= ($current_page === 'admin.php' && $__sidebar_type === 'anime' && !$__sidebar_is_backlog) ? 'is-active is-active--blue' : '' ?>"
                        data-tooltip="Animethèque">
-                        <img src="https://api.iconify.design/mdi/television-classic.svg?color=<?= $__c_anime ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('television-classic', $__c_anime) ?>" width="22" height="22" alt="">
                     </a>
                 </li>
 
@@ -152,7 +152,7 @@ $__newer_versions = lengas_newer_versions();
                             data-modal-trigger="open-add-anime-modal"
                             data-modal-needs-type="anime"
                             data-admin-redirect="<?= $base ?>admin.php?type=anime">
-                        <img src="https://api.iconify.design/mdi/video-plus.svg?color=<?= $__c_anime ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('video-plus', $__c_anime) ?>" width="22" height="22" alt="">
                     </button>
                 </li>
 
@@ -163,7 +163,7 @@ $__newer_versions = lengas_newer_versions();
                     <a href="<?= $base ?>admin.php?type=anime&status_filter=<?= urlencode($__sidebar_backlog_tokens_anime) ?>&sort_by=read_at&sort_order=desc"
                        class="sidebar-link <?= ($current_page === 'admin.php' && $__sidebar_type === 'anime' && $__sidebar_is_backlog) ? 'is-active is-active--blue' : '' ?>"
                        data-tooltip="Animés à visionner">
-                        <img src="https://api.iconify.design/mdi/television-play.svg?color=<?= $__c_anime ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('television-play', $__c_anime) ?>" width="22" height="22" alt="">
                     </a>
                 </li>
 
@@ -180,7 +180,7 @@ $__newer_versions = lengas_newer_versions();
                     <a href="<?= $pages ?>page-prets.php"
                        class="sidebar-link <?= $current_page === 'page-prets.php' ? 'is-active is-active--green' : '' ?>"
                        data-tooltip="Prêts">
-                        <img src="https://api.iconify.design/mdi/book-arrow-right.svg?color=<?= $__c_green ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('book-arrow-right', $__c_green) ?>" width="22" height="22" alt="">
                     </a>
                 </li>
 
@@ -189,7 +189,7 @@ $__newer_versions = lengas_newer_versions();
                     <a href="<?= $pages ?>page-wishlist.php"
                        class="sidebar-link <?= $current_page === 'page-wishlist.php' ? 'is-active is-active--green' : '' ?>"
                        data-tooltip="Liste d'envies">
-                        <img src="https://api.iconify.design/mdi/heart-multiple.svg?color=<?= $__c_green ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('heart-multiple', $__c_green) ?>" width="22" height="22" alt="">
                     </a>
                 </li>
 
@@ -206,7 +206,7 @@ $__newer_versions = lengas_newer_versions();
                     <a href="<?= $pages ?>page-critiques.php"
                        class="sidebar-link <?= $current_page === 'page-critiques.php' ? 'is-active is-active--brown' : '' ?>"
                        data-tooltip="Critiques">
-                        <img src="https://api.iconify.design/mdi/pencil.svg?color=<?= $__c_brown ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('pencil', $__c_brown) ?>" width="22" height="22" alt="">
                     </a>
                 </li>
 
@@ -215,7 +215,7 @@ $__newer_versions = lengas_newer_versions();
                     <a href="<?= $pages ?>page-licences.php"
                        class="sidebar-link <?= $current_page === 'page-licences.php' ? 'is-active is-active--brown' : '' ?>"
                        data-tooltip="Licences">
-                        <img src="https://api.iconify.design/mdi/bookmark-multiple.svg?color=<?= $__c_brown ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('bookmark-multiple', $__c_brown) ?>" width="22" height="22" alt="">
                     </a>
                 </li>
 
@@ -233,7 +233,7 @@ $__newer_versions = lengas_newer_versions();
                        class="sidebar-link"
                        data-tooltip="Accueil public"
                        target="_blank">
-                        <img src="https://api.iconify.design/mdi/home.svg?color=<?= $__c_gray ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('home', $__c_gray) ?>" width="22" height="22" alt="">
                     </a>
                 </li>
 
@@ -243,7 +243,7 @@ $__newer_versions = lengas_newer_versions();
                        class="sidebar-link <?= $current_page === 'stats.php' ? 'is-active is-active--gray' : '' ?>"
                        data-tooltip="Statistiques"
                        target="_blank">
-                        <img src="https://api.iconify.design/mdi/chart-bar.svg?color=<?= $__c_gray ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('chart-bar', $__c_gray) ?>" width="22" height="22" alt="">
                     </a>
                 </li>
 
@@ -253,7 +253,7 @@ $__newer_versions = lengas_newer_versions();
                        class="sidebar-link <?= $current_page === 'historique.php' ? 'is-active is-active--gray' : '' ?>"
                        data-tooltip="Historique"
                        target="_blank">
-                        <img src="https://api.iconify.design/mdi/history.svg?color=<?= $__c_gray ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('history', $__c_gray) ?>" width="22" height="22" alt="">
                     </a>
                 </li>
 
@@ -263,7 +263,7 @@ $__newer_versions = lengas_newer_versions();
                        class="sidebar-link"
                        data-tooltip="Récapitulatif annuel"
                        target="_blank">
-                        <img src="https://api.iconify.design/mdi/calendar-star.svg?color=<?= $__c_gray ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('calendar-star', $__c_gray) ?>" width="22" height="22" alt="">
                     </a>
                 </li>
 
@@ -280,7 +280,7 @@ $__newer_versions = lengas_newer_versions();
                     <a href="<?= $pages ?>page-profil.php"
                        class="sidebar-link <?= $current_page === 'page-profil.php' ? 'is-active is-active--orange' : '' ?>"
                        data-tooltip="Profil">
-                        <img src="https://api.iconify.design/mdi/account-circle.svg?color=<?= $__c_orange ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('account-circle', $__c_orange) ?>" width="22" height="22" alt="">
                     </a>
                 </li>
 
@@ -289,7 +289,7 @@ $__newer_versions = lengas_newer_versions();
                     <a href="<?= $pages ?>page-options.php"
                        class="sidebar-link <?= $current_page === 'page-options.php' ? 'is-active is-active--orange' : '' ?>"
                        data-tooltip="Options">
-                        <img src="https://api.iconify.design/mdi/cog.svg?color=<?= $__c_orange ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('cog', $__c_orange) ?>" width="22" height="22" alt="">
                     </a>
                 </li>
 
@@ -298,7 +298,7 @@ $__newer_versions = lengas_newer_versions();
                     <a href="<?= $pages ?>page-outils.php"
                        class="sidebar-link <?= $__is_tools_page ? 'is-active is-active--orange' : '' ?>"
                        data-tooltip="Outils">
-                        <img src="https://api.iconify.design/mdi/wrench.svg?color=<?= $__c_orange ?>" width="22" height="22" alt="">
+                        <img src="<?= icon_url('wrench', $__c_orange) ?>" width="22" height="22" alt="">
                     </a>
                 </li>
 
@@ -315,12 +315,12 @@ $__newer_versions = lengas_newer_versions();
                class="sidebar-link"
                data-tooltip="Recharger"
                onclick="location.reload(); return false;">
-                <img src="https://api.iconify.design/mdi/refresh.svg?color=%23d4d4e8" width="22" height="22" alt="">
+                <img src="<?= icon_url('refresh', '#d4d4e8') ?>" width="22" height="22" alt="">
             </a>
             <a href="<?= $base ?>logout.php"
                class="sidebar-link sidebar-link--danger"
                data-tooltip="Déconnexion">
-                <img src="https://api.iconify.design/mdi/logout.svg?color=%23f87171" width="22" height="22" alt="">
+                <img src="<?= icon_url('logout', '#f87171') ?>" width="22" height="22" alt="">
             </a>
         </li>
 
@@ -339,7 +339,7 @@ $__newer_versions = lengas_newer_versions();
                     id="version-alert-btn"
                     data-tooltip="Mise à jour disponible"
                     aria-label="Mise à jour disponible">
-                <img src="https://api.iconify.design/mdi/alert-circle.svg?color=%23fbbf24" width="18" height="18" alt="">
+                <img src="<?= icon_url('alert-circle', '#fbbf24') ?>" width="18" height="18" alt="">
             </button>
             <?php endif; ?>
         </li>

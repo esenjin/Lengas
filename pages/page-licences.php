@@ -168,7 +168,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['license_action'])) {
                 </select>
             </div>
             <button type="button" id="new-license-btn" class="button button-aos">
-                <img src="https://api.iconify.design/mdi/bookmark-plus.svg?color=%23ffffff" width="18" height="18" alt="">
+                <img src="<?= icon_url('bookmark-plus', '#ffffff') ?>" width="18" height="18" alt="">
                 Nouvelle licence
             </button>
         </div>
@@ -244,6 +244,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['license_action'])) {
         window.seriesTypes = <?= json_encode(series_types_for_js()) ?>;
     </script>
     <?= asset_js_tag('assets/js/admin/main.js') ?>
+    <?= icon_js_tag(['chevron-up', 'chevron-down', 'close']) ?>
     <?= asset_js_tag('assets/js/admin/licenses.js') ?>
 </body>
 </html>

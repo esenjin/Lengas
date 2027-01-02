@@ -126,11 +126,11 @@ $eligible = array_map(function ($s) {
             <div class="reviews-type-toggle" id="reviews-type-toggle" role="tablist">
                 <button type="button" class="reviews-type-btn is-active" data-type="" role="tab" aria-selected="true">Les deux</button>
                 <button type="button" class="reviews-type-btn" data-type="manga" role="tab" aria-selected="false">
-                    <img src="https://api.iconify.design/mdi/bookshelf.svg?color=%23c94e93" width="15" height="15" alt="">
+                    <img src="<?= icon_url('bookshelf', '#c94e93') ?>" width="15" height="15" alt="">
                     Mangas
                 </button>
                 <button type="button" class="reviews-type-btn" data-type="anime" role="tab" aria-selected="false">
-                    <img src="https://api.iconify.design/mdi/television-classic.svg?color=%2338bdf8" width="15" height="15" alt="">
+                    <img src="<?= icon_url('television-classic', '#38bdf8') ?>" width="15" height="15" alt="">
                     Animés
                 </button>
             </div>
@@ -147,7 +147,7 @@ $eligible = array_map(function ($s) {
                     <option value="desc" selected>Desc.</option>
                 </select>
                 <button type="button" id="new-review-btn" class="button button-aos">
-                    <img src="https://api.iconify.design/mdi/pencil-plus.svg?color=%23ffffff" width="18" height="18" alt="">
+                    <img src="<?= icon_url('pencil-plus', '#ffffff') ?>" width="18" height="18" alt="">
                     Nouvelle critique
                 </button>
             </div>
@@ -161,7 +161,7 @@ $eligible = array_map(function ($s) {
 
             <div class="reviews-editor-topbar">
                 <button type="button" id="review-back-btn" class="button button-ext">
-                    <img src="https://api.iconify.design/mdi/arrow-left.svg?color=%23ffffff" width="18" height="18" alt="">
+                    <img src="<?= icon_url('arrow-left', '#ffffff') ?>" width="18" height="18" alt="">
                     Retour
                 </button>
 
