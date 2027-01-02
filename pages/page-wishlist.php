@@ -627,7 +627,7 @@ $move_candidates = array_map(function ($s) {
                     collection et replacée dans la liste d'envies.
                 </p>
                 <p class="hint" id="mtw-loans-warning" style="display:none;">
-                    ⚠️ Cette série a actuellement des tomes prêtés : les prêts en cours seront
+                    ⚠️ Cette série a actuellement des tomes ou éditions prêtés : les prêts en cours seront
                     perdus si vous continuez.
                 </p>
                 <div class="modal-actions">

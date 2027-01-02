@@ -491,6 +491,22 @@ function init_db(PDO $pdo): void {
         ON series_editions(series_id)
     ");
 
+    // ── Prêts d'éditions physiques (animés) ───────────────────────────────────
+    // Pendant de `loans` pour l'Animethèque : on prête une édition précise, pas
+    // un numéro de tome. Pas de clé étrangère, comme pour `loans` : un prêt
+    // survit à la suppression de sa série, pour ne pas perdre la trace de qui
+    // détient l'objet. `edition_label` garde alors le nom de l'édition.
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS edition_loans (
+            id              INTEGER PRIMARY KEY AUTOINCREMENT,
+            series_id       TEXT NOT NULL,
+            edition_id      INTEGER NOT NULL UNIQUE,
+            edition_label   TEXT NOT NULL DEFAULT '',
+            borrower_name   TEXT NOT NULL,
+            loan_date       TEXT NOT NULL
+        )
+    ");
+
     // ── Cache des appels à l'API MangaUpdates (clé = series_id numérique) ─────
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS mangaupdates_cache (
@@ -1280,21 +1296,46 @@ function replace_series_volumes(string $series_id, array $volumes): void {
  * un tableau de chaînes (commentaire brut) ou de tableaux ['comment' => ...].
  * Plafond de 5 éditions, 100 caractères chacune ; les commentaires vides sont
  * ignorés.
+ *
+ * Une édition fournie avec l'`id` d'une édition existante de la série garde cet
+ * identifiant : les prêts (table edition_loans) y font référence.
+ *
+ * Retourne les éditions telles qu'enregistrées, identifiants compris.
  */
-function replace_series_editions(string $series_id, array $editions): void {
+function replace_series_editions(string $series_id, array $editions): array {
     $db = get_db();
-    $db->prepare("DELETE FROM series_editions WHERE series_id = ?")->execute([$series_id]);
+    $stmt = $db->prepare("SELECT id FROM series_editions WHERE series_id = ?");
+    $stmt->execute([$series_id]);
+    $known_ids = array_fill_keys(array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN)), true);
 
+    $updateEdition = $db->prepare("UPDATE series_editions SET comment = ?, position = ? WHERE id = ?");
     $insertEdition = $db->prepare("
         INSERT INTO series_editions (series_id, comment, position) VALUES (?,?,?)
     ");
+    $saved    = [];
     $position = 0;
     foreach (array_slice($editions, 0, 5) as $edition) {
         $comment = is_array($edition) ? ($edition['comment'] ?? '') : $edition;
         $comment = mb_substr(trim((string)$comment), 0, 100);
         if ($comment === '') continue;
-        $insertEdition->execute([$series_id, $comment, $position++]);
+        $id = is_array($edition) ? (int)($edition['id'] ?? 0) : 0;
+        if (isset($known_ids[$id])) {
+            $updateEdition->execute([$comment, $position, $id]);
+            unset($known_ids[$id]);
+        } else {
+            $insertEdition->execute([$series_id, $comment, $position]);
+            $id = (int)$db->lastInsertId();
+        }
+        $saved[] = ['id' => $id, 'comment' => $comment, 'position' => $position++];
     }
+
+    // Ce qui reste n'a pas été renvoyé : éditions retirées.
+    $deleteEdition = $db->prepare("DELETE FROM series_editions WHERE id = ?");
+    foreach (array_keys($known_ids) as $id) {
+        $deleteEdition->execute([$id]);
+    }
+
+    return $saved;
 }
 
 // ──────────────────────────────────────────────────────────────────────────────

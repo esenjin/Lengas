@@ -215,7 +215,7 @@ location ~ \.(db|db-shm|db-wal|zip)$         { deny all; return 404; }</code></p
         <li>Chaque carte permet d'<strong>ajouter à la collection</strong>, de <strong>modifier la fiche</strong> (mangas) ou de <strong>retirer</strong> l'envie.</li>
         <li><strong>Manga</strong> : ajout rapide (nom, auteur, éditeur) ou « Fiche complète… » (vignette, contributeurs, URL MangaUpdates et Manga News). Le nom, un auteur et un éditeur sont obligatoires. Au passage en collection, le formulaire est prérempli.</li>
         <li><strong>Animé</strong> : la recherche Anilist mémorise la fiche et télécharge la couverture ; un champ studio remplace l'auteur. L'ajout à la collection est immédiat. Les anciennes entrées incomplètes sont complétées depuis Anilist à l'ouverture de la page, par lots de 10.</li>
-        <li><strong>Déplacer dans la liste</strong> : retire une série de la collection et la replace en envies, préremplie. Un avertissement bloquant s'affiche si des tomes sont prêtés.</li>
+        <li><strong>Déplacer dans la liste</strong> : retire une série de la collection et la replace en envies, préremplie. Un avertissement bloquant s'affiche si des tomes ou des éditions sont prêtés.</li>
         <li>Les vignettes de la liste sont épargnées par le nettoyage des images orphelines et supprimées avec leur entrée.</li>
     </ul>
     <?php doc_figure('liste-envies', 'La liste d\'envies'); ?>
@@ -226,9 +226,10 @@ location ~ \.(db|db-shm|db-wal|zip)$         { deny all; return 404; }</code></p
     <ul>
         <li>Prêt d'un tome ou d'une plage de tomes d'une série.</li>
         <li>Retour à l'unité ou en masse par série.</li>
-        <li>Réservé à la Mangathèque : les animés, même en édition physique, ne se prêtent pas.</li>
+        <li>Prêt d'une <strong>édition physique</strong> d'animé : choisir la série, puis la version concernée si elle en a plusieurs. Seuls les animés ayant au moins une édition physique sont proposés.</li>
+        <li>Une édition en cours de prêt est signalée par 🤝 sur la carte de la série (admin) et ne peut pas être retirée de la fiche avant son retour.</li>
     </ul>
-    <?php doc_figure('prets', 'La page des livres prêtés'); ?>
+    <?php doc_figure('prets', 'La page des prêts'); ?>
 </section>
 
 <section class="doc-section" id="critiques">

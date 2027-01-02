@@ -193,3 +193,101 @@ function get_loans_by_series(array $data): array {
 
     return $result;
 }
+
+// ────────────────────────────────────────────────────────────────────────────
+// Prêts d'éditions physiques (animés)
+//
+// Un animé ne se prête pas par épisode mais par édition (coffret DVD,
+// Blu-ray…) : chaque prêt vise une ligne précise de series_editions.
+// ────────────────────────────────────────────────────────────────────────────
+
+function load_edition_loans(): array {
+    $rows = get_db()->query("SELECT * FROM edition_loans ORDER BY id")->fetchAll();
+    return array_map(fn($r) => [
+        'id'            => (int)$r['id'],
+        'series_id'     => $r['series_id'],
+        'edition_id'    => (int)$r['edition_id'],
+        'edition_label' => $r['edition_label'],
+        'borrower_name' => $r['borrower_name'],
+        'loan_date'     => $r['loan_date'],
+    ], $rows);
+}
+
+// Éditions d'une série avec leur identifiant et leur emprunteur ('' si l'édition
+// est disponible).
+function series_editions_detail(array $series): array {
+    if (empty($series['editions'])) return [];
+
+    $stmt = get_db()->prepare("SELECT edition_id, borrower_name FROM edition_loans WHERE series_id = ?");
+    $stmt->execute([$series['id']]);
+    $borrowers = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
+
+    return array_map(fn($e) => [
+        'id'       => (int)($e['id'] ?? 0),
+        'comment'  => (string)($e['comment'] ?? ''),
+        'borrower' => (string)($borrowers[(int)($e['id'] ?? 0)] ?? ''),
+    ], array_values($series['editions']));
+}
+
+function add_edition_loan(array $data, string $series_id, int $edition_id, string $borrower_name): array {
+    $series = find_series_by_id($data, $series_id);
+    if (!$series) {
+        return ['success' => false, 'message' => "La série sélectionnée n'existe pas dans votre base. Veuillez vérifier votre sélection."];
+    }
+
+    foreach (series_editions_detail($series['data']) as $edition) {
+        if ($edition['id'] !== $edition_id) continue;
+        if ($edition['borrower'] !== '') {
+            return ['success' => false, 'message' => "L'édition « {$edition['comment']} » est déjà prêtée à {$edition['borrower']}."];
+        }
+        get_db()->prepare("
+            INSERT INTO edition_loans (series_id, edition_id, edition_label, borrower_name, loan_date)
+            VALUES (?, ?, ?, ?, ?)
+        ")->execute([$series_id, $edition_id, $edition['comment'], $borrower_name, date('Y-m-d H:i:s')]);
+        return ['success' => true];
+    }
+
+    return ['success' => false, 'message' => "Vous ne possédez pas cette édition."];
+}
+
+function remove_edition_loan(int $edition_id): bool {
+    $stmt = get_db()->prepare("DELETE FROM edition_loans WHERE edition_id = ?");
+    $stmt->execute([$edition_id]);
+    return $stmt->rowCount() > 0;
+}
+
+function remove_all_edition_loans(string $series_id): bool {
+    get_db()->prepare("DELETE FROM edition_loans WHERE series_id = ?")->execute([$series_id]);
+    return true;
+}
+
+// Prêts d'éditions regroupés par série, au même format que
+// get_loans_by_series() (y compris les séries supprimées).
+function get_edition_loans_by_series(array $data): array {
+    $by_series = [];
+    foreach (load_edition_loans() as $loan) {
+        $by_series[$loan['series_id']][] = $loan;
+    }
+
+    $result = [];
+    foreach ($by_series as $series_id => $loans) {
+        $series = find_series_by_id($data, (string)$series_id);
+        if ($series) {
+            // Libellé courant : l'édition a pu être renommée depuis le prêt.
+            $labels = array_column($series['data']['editions'] ?? [], 'comment', 'id');
+            foreach ($loans as &$loan) {
+                $loan['edition_label'] = $labels[$loan['edition_id']] ?? $loan['edition_label'];
+            }
+            unset($loan);
+        }
+        $result[] = [
+            'series'        => $series ? [
+                'name'   => $series['data']['name'],
+                'author' => series_studios_text($series['data']),
+            ] : null,
+            'loans'         => $loans,
+            'series_exists' => (bool)$series,
+        ];
+    }
+    return $result;
+}

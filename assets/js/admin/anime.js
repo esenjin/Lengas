@@ -37,9 +37,13 @@ function animeStatusBadge(status) {
 function animeEditionsBadgeHtml(series) {
     const editions = series.editions || [];
     if (!editions.length) return '';
-    const tip = editions.map(e => '• ' + e).join('\n');
+    // editions_detail : mêmes éditions, avec l'emprunteur éventuel.
+    const detail = series.editions_detail || editions.map(e => ({ comment: e, borrower: '' }));
+    const tip = detail.map(e => '• ' + e.comment + (e.borrower ? ` (🤝 prêtée à ${e.borrower})` : '')).join('\n');
+    const loaned = detail.some(e => e.borrower);
     return `<span class="editions-badge" data-title="${animeEscape(tip)}" aria-label="Éditions physiques">` +
            `<img src="assets/img/physique.png" alt="Éditions physiques" class="editions-logo">` +
+           (loaned ? '<span class="volume-loan-badge" aria-label="En prêt">🤝</span>' : '') +
            `</span>`;
 }
 
@@ -614,10 +618,13 @@ window.animeResultHtml = animeResultHtml;
         document.getElementById('edit-anime-rewatch-count').value = series.rewatch_count || 0;
 
         // Éditions physiques.
-        const editions = series.editions || [];
+        // L'identifiant accompagne chaque champ : une édition renommée reste la
+        // même, et conserve donc son prêt éventuel.
+        const editions = series.editions_detail || [];
         editionsCheck.checked = editions.length > 0;
         const inputs = editionsBox.querySelectorAll('.anime-edition-input');
-        inputs.forEach((field, i) => { field.value = editions[i] || ''; });
+        inputs.forEach((field, i) => { field.value = editions[i]?.comment || ''; });
+        editionsBox.querySelectorAll('.anime-edition-id').forEach((field, i) => { field.value = editions[i]?.id || ''; });
         toggleEditions();
 
         // Vignette : la case de suppression ne concerne QUE la vignette

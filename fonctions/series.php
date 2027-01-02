@@ -96,6 +96,8 @@ function build_light_series(array $series, array $review_series_ids, array $loan
         'rewatch_count'              => (int)($series['rewatch_count'] ?? 0),
         'rewatch_last_date'          => $series['rewatch_last_date'] ?? '',
         'editions'                   => series_edition_comments($series),
+        // Mêmes éditions avec identifiant et emprunteur éventuel (admin seul).
+        'editions_detail'            => series_editions_detail($series),
         // Vignette personnalisée seule : la modale d'édition doit savoir
         // s'il y en a une à proposer de supprimer, indépendamment de la
         // vignette Anilist qui, elle, ne s'efface jamais à la main.

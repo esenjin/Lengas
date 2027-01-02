@@ -851,13 +851,13 @@ function add_series_from_wishlist(array $data, array $wishlist, int $index, arra
     ];
 }
 
-// La série a-t-elle au moins un tome actuellement prêté ? (mangas uniquement —
-// les animés ne se prêtent jamais, cf. fonctions/loans.php). Sert à avertir
+// La série a-t-elle au moins un tome (manga) ou une édition physique (animé)
+// actuellement en prêt ? (cf. fonctions/loans.php). Sert à avertir
 // l'admin avant un déplacement vers la liste d'envies, qui retire la série
 // (et donc ses prêts en cours) de la collection.
 function series_has_active_loans(string $series_id): bool {
     if (!function_exists('load_loans')) return false;
-    foreach (load_loans() as $loan) {
+    foreach (array_merge(load_loans(), load_edition_loans()) as $loan) {
         if (($loan['series_id'] ?? '') === $series_id) return true;
     }
     return false;

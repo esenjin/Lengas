@@ -547,7 +547,7 @@ function check_site_integrity(array $data): array {
     // évite de confondre un manga et un animé du même nom (ex. « One Piece »
     // présent des deux côtés sous les deux types n'est pas un doublon).
     $wishlist        = load_wishlist();
-    $loans           = load_loans();
+    $loans           = array_merge(load_loans(), load_edition_loans());
     $series_keys     = array_map('series_wishlist_duplicate_key', $data);
     $wishlist_keys   = array_map('series_wishlist_duplicate_key', $wishlist);
     $loan_series_ids = array_unique(array_column($loans, 'series_id'));
@@ -660,7 +660,7 @@ function check_site_integrity(array $data): array {
         $results['db_structure_anilist']['Colonne wishlist.anilist_id'] = in_array('anilist_id', $wishlist_cols, true);
         $results['db_structure_anilist']['Colonne wishlist.studio']     = in_array('studio', $wishlist_cols, true);
 
-        $tables = ['series_editions', 'anilist_cache'];
+        $tables = ['series_editions', 'edition_loans', 'anilist_cache'];
         foreach ($tables as $table) {
             $tbl = $db->query("SELECT name FROM sqlite_master WHERE type='table' AND name='" . $table . "'")->fetchColumn();
             $results['db_structure_anilist']['Table ' . $table] = ($tbl !== false);

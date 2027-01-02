@@ -276,6 +276,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_anime_series']
         }
     }
 
+    // Chaque commentaire d'édition voyage avec l'identifiant de l'édition
+    // (vide pour une nouvelle), pour que les prêts restent rattachés.
+    $anime_editions = [];
+    foreach ((array)($_POST['anime_editions'] ?? []) as $i => $comment) {
+        $anime_editions[] = ['id' => (int)($_POST['anime_edition_ids'][$i] ?? 0), 'comment' => $comment];
+    }
+
     $result = update_anime_series($data, $series_id, [
         'name'               => trim($_POST['anime_name'] ?? ''),
         'mature'             => !empty($_POST['anime_mature']),
@@ -286,7 +293,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_anime_series']
         // Cocher « Éditions physiques » sans rien saisir revient à n'en déclarer
         // aucune : le tableau vide efface alors les commentaires existants.
         'editions'           => !empty($_POST['anime_has_editions'])
-                                    ? ($_POST['anime_editions'] ?? [])
+                                    ? $anime_editions
                                     : [],
         'new_image'          => $new_image,
         'remove_image'       => !empty($_POST['anime_remove_image']),
@@ -1564,6 +1571,7 @@ if ($current_type === 'anime') {
                     <p class="hint">Cochez si vous possédez cette série en physique. Un commentaire = une édition, <?= series_editions_max() ?> au maximum, <?= series_edition_comment_max() ?> caractères chacun.</p>
                     <div id="edit-anime-editions" class="anime-editions" hidden>
                         <?php for ($__i = 0; $__i < series_editions_max(); $__i++): ?>
+                            <input type="hidden" name="anime_edition_ids[]" class="anime-edition-id" value="">
                             <input type="text"
                                    name="anime_editions[]"
                                    class="anime-edition-input"
@@ -1681,6 +1689,8 @@ if ($current_type === 'anime') {
             $series['format_label'] = is_anime($series)
                 ? anilist_format_label($series['anime_format'] ?? '')
                 : '';
+            // Avant l'aplatissement ci-dessous, qui perd les identifiants.
+            $series['editions_detail'] = series_editions_detail($series);
             $series['editions']     = series_edition_comments($series);
             $series['alt_titles']   = series_alt_titles($series);
             // sync_due : conservé pour l'affichage local (badge de statut de

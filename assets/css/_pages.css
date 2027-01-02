@@ -127,6 +127,18 @@ body.with-sidebar .logout-container {
 }
 
 /* ── Grille Prêts ──────────────────────────────────────────────────────── */
+/* Dominante verte « Hors collection » : les variables d'accent sont redéfinies
+   pour toute la page (focus, suggestions, cases à cocher, modales…). */
+.loans-page {
+    --primary-color: var(--sidebar-section-green);
+    --primary-color-rgb: var(--sidebar-section-green-rgb);
+    --primary-hover: var(--button-ats-hover);
+    --primary-subtle: rgba(var(--sidebar-section-green-rgb), 0.1);
+    --primary-glow: rgba(var(--sidebar-section-green-rgb), 0.2);
+    --input-border-focus: var(--sidebar-section-green);
+    accent-color: var(--sidebar-section-green);
+}
+
 .loans-page-layout {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -179,6 +191,21 @@ body.with-sidebar .logout-container {
 .loans-form label:first-child { margin-top: 0; }
 .loans-form input[type="text"],
 .loans-form input[type="number"] { margin-bottom: 0; }
+.loans-form .volume-range { margin-bottom: 0; }
+.loans-form .volume-range [hidden] { display: none; }
+
+.loans-form .loans-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 0;
+    font-size: 0.875rem;
+    color: var(--text-color);
+    text-transform: none;
+    letter-spacing: normal;
+    cursor: pointer;
+}
+
 .loans-form button[type="submit"] { margin-top: 18px; align-self: flex-start; }
 
 .loans-list-header {
@@ -212,7 +239,7 @@ body.with-sidebar .logout-container {
     transition: var(--transition);
 }
 
-.loan-series-item:hover { border-color: rgba(56, 189, 248, 0.15); }
+.loan-series-item:hover { border-color: rgba(var(--sidebar-section-green-rgb), 0.15); }
 
 .loan-series-item h3 {
     font-size: 0.95rem;
@@ -251,9 +278,9 @@ body.with-sidebar .logout-container {
     font-size: 0.875rem;
     color: var(--text-color);
     padding: 5px 8px;
-    background: rgba(56, 189, 248, 0.04);
+    background: rgba(var(--sidebar-section-green-rgb), 0.04);
     border-radius: var(--border-radius-sm);
-    border: 1px solid rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(var(--sidebar-section-green-rgb), 0.08);
 }
 
 .remove-loan-btn {

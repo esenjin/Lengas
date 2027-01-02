@@ -16,12 +16,15 @@ require 'fonctions/options.php';
 
 $data    = load_data();
 $options = load_options();
-// ── Périmètre V4 : Mangathèque uniquement ────────────────────────────────────
-// Cette page ne traite pas encore les séries animées. Le filtrage est sans
-// danger ici : aucune écriture sur la table `series` n'a lieu, $data ne sert
-// qu'à la lecture et à l'affichage (toute écriture réelle passe par les
-// fonctions ciblées de config.php, jamais par ce tableau filtré).
-$data = series_of_type($data, 'manga');
+// ── Deux périmètres ──────────────────────────────────────────────────────────
+// $data : la Mangathèque, prêtée tome par tome. $anime_data : l'Animethèque,
+// prêtée par édition physique. Le filtrage est sans danger ici : aucune
+// écriture sur la table `series` n'a lieu sur cette page.
+$anime_data = series_of_type($data, 'anime');
+$data       = series_of_type($data, 'manga');
+
+// Seuls les animés possédés en physique peuvent être prêtés.
+$lendable_anime = array_values(array_filter($anime_data, fn($s) => !empty($s['editions'])));
 
 
 // ── Actions AJAX ─────────────────────────────────────────────────────────────
@@ -68,10 +71,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['loan_action'])) {
             }
             break;
 
+        case 'add_edition_loan':
+            $series_id     = $_POST['series_id'] ?? '';
+            $edition_id    = (int)($_POST['edition_id'] ?? 0);
+            $borrower_name = trim($_POST['borrower_name'] ?? '');
+            if ($series_id && $edition_id > 0 && $borrower_name) {
+                $response = add_edition_loan($anime_data, $series_id, $edition_id, $borrower_name);
+            } else {
+                $response['message'] = 'Veuillez remplir tous les champs.';
+            }
+            break;
+
+        case 'remove_edition_loan':
+            $edition_id = (int)($_POST['edition_id'] ?? 0);
+            if ($edition_id > 0) {
+                $response['success'] = remove_edition_loan($edition_id);
+            }
+            break;
+
+        case 'remove_all_edition_loans':
+            $series_id = $_POST['series_id'] ?? '';
+            if ($series_id) {
+                $response['success'] = remove_all_edition_loans($series_id);
+            }
+            break;
+
         case 'get_loans':
-            $loans_by_series    = get_loans_by_series($data);
-            $response['success'] = true;
-            $response['loans']   = $loans_by_series;
+            $response['success']       = true;
+            $response['loans']         = get_loans_by_series($data);
+            $response['edition_loans'] = get_edition_loans_by_series($anime_data);
             break;
 
         case 'get_series_suggestions':
@@ -91,14 +119,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['loan_action'])) {
     echo json_encode($response);
     exit;
 }
+
+// Icônes de la page : vert de la section « Hors collection » de la sidebar.
+$icon_color = rawurlencode(sidebar_section_color('green'));
 ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Livres prêtés — <?= htmlspecialchars($options['site_name'] ?? 'Lengas') ?></title>
-    <meta name="description" content="Gestion des livres prêtés.">
+    <title>Prêts — <?= htmlspecialchars($options['site_name'] ?? 'Lengas') ?></title>
+    <meta name="description" content="Gestion des prêts.">
     <?= opengraph_tags($options) ?>
     <link rel="icon" type="image/x-icon" href="../assets/img/favicon.ico">
     <?= asset_css_tag('assets/css/main.css') ?>
@@ -108,75 +139,82 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['loan_action'])) {
 
     <?php include 'includes/sidebar.php'; ?>
 
-    <main class="page-main">
+    <main class="page-main loans-page">
         <div class="page-header">
-            <h1>Livres prêtés</h1>
-            <p class="page-subtitle">Suivez les tomes que vous avez prêtés à vos amis.</p>
+            <h1>Prêts</h1>
+            <p class="page-subtitle">Suivez les tomes et les éditions physiques d'animés que vous avez prêtés à vos amis.</p>
         </div>
 
         <div class="loans-page-layout">
 
-            <!-- Panneau : ajouter un prêt unique -->
+            <!-- Panneau : prêter un ou plusieurs tomes -->
             <section class="loans-panel">
                 <h2 class="loans-panel-title">
-                    <img src="https://api.iconify.design/mdi/book-arrow-right.svg?color=%2338bdf8" width="20" height="20" alt="">
-                    Prêter un tome
+                    <img src="https://api.iconify.design/mdi/book-arrow-right.svg?color=<?= $icon_color ?>" width="20" height="20" alt="">
+                    Prêter des tomes
                 </h2>
-                <form id="add-single-loan-form" class="loans-form" autocomplete="off">
+                <form id="add-loan-form" class="loans-form" autocomplete="off">
                     <label for="loan-series-search">Série</label>
                     <input type="text" id="loan-series-search" class="series-search" placeholder="Rechercher une série…">
                     <div class="series-results" id="loan-series-results">
                         <?php foreach ($data as $series): ?>
-                            <div data-id="<?= $series['id'] ?>"><?= htmlspecialchars($series['name']) ?></div>
+                            <div data-id="<?= htmlspecialchars($series['id']) ?>"><?= htmlspecialchars($series['name']) ?></div>
                         <?php endforeach; ?>
                     </div>
                     <input type="hidden" name="series_id" id="loan-selected-series-id" required>
 
-                    <label for="loan-volume-number">Numéro du tome</label>
-                    <input type="number" inputmode="numeric" id="loan-volume-number" name="volume_number" placeholder="Ex : 3" min="1" required>
+                    <label for="loan-start-volume" id="loan-volume-label">Numéro du tome</label>
+                    <div class="volume-range">
+                        <input type="number" inputmode="numeric" id="loan-start-volume" name="start_volume" placeholder="Ex : 3" min="1" required>
+                        <span id="loan-range-separator" hidden>à</span>
+                        <input type="number" inputmode="numeric" id="loan-end-volume" name="end_volume" placeholder="Fin" aria-label="Dernier tome" min="1" required hidden disabled>
+                    </div>
+                    <label class="loans-check">
+                        <input type="checkbox" id="loan-multiple"> Prêter plusieurs tomes
+                    </label>
 
                     <label for="loan-borrower">Emprunteur</label>
                     <input type="text" id="loan-borrower" name="borrower_name" placeholder="Nom de l'emprunteur" required>
 
-                    <button type="submit" class="button button-otl">Enregistrer le prêt</button>
+                    <button type="submit" class="button button-ats">Enregistrer le prêt</button>
                 </form>
             </section>
 
-            <!-- Panneau : prêter plusieurs tomes -->
+            <!-- Panneau : prêter une édition physique d'animé -->
             <section class="loans-panel">
                 <h2 class="loans-panel-title">
-                    <img src="https://api.iconify.design/mdi/book-multiple.svg?color=%2338bdf8" width="20" height="20" alt="">
-                    Prêter plusieurs tomes
+                    <img src="https://api.iconify.design/mdi/disc.svg?color=<?= $icon_color ?>" width="20" height="20" alt="">
+                    Prêter une édition physique d'animé
                 </h2>
-                <form id="add-multiple-loans-form" class="loans-form" autocomplete="off">
-                    <label for="multiple-loan-series-search">Série</label>
-                    <input type="text" id="multiple-loan-series-search" class="series-search" placeholder="Rechercher une série…">
-                    <div class="series-results" id="multiple-loan-series-results">
-                        <?php foreach ($data as $series): ?>
-                            <div data-id="<?= $series['id'] ?>"><?= htmlspecialchars($series['name']) ?></div>
+                <?php if (empty($lendable_anime)): ?>
+                    <p class="loans-empty">Aucun animé de votre collection n'a d'édition physique. Ajoutez-en une depuis la fiche de la série.</p>
+                <?php else: ?>
+                <form id="add-edition-loan-form" class="loans-form" autocomplete="off">
+                    <label for="edition-loan-series-search">Animé</label>
+                    <input type="text" id="edition-loan-series-search" class="series-search" placeholder="Rechercher un animé…">
+                    <div class="series-results" id="edition-loan-series-results">
+                        <?php foreach ($lendable_anime as $series): ?>
+                            <div data-id="<?= htmlspecialchars($series['id']) ?>"><?= htmlspecialchars($series['name']) ?></div>
                         <?php endforeach; ?>
                     </div>
-                    <input type="hidden" name="series_id" id="multiple-loan-selected-series-id" required>
+                    <input type="hidden" name="series_id" id="edition-loan-selected-series-id" required>
 
-                    <label>Plage de tomes</label>
-                    <div class="volume-range">
-                        <input type="number" inputmode="numeric" name="start_volume" placeholder="Début" min="1" required>
-                        <span>à</span>
-                        <input type="number" inputmode="numeric" name="end_volume" placeholder="Fin" min="1" required>
-                    </div>
+                    <label for="edition-loan-edition">Édition</label>
+                    <select id="edition-loan-edition" name="edition_id" required disabled></select>
 
-                    <label for="multiple-loan-borrower">Emprunteur</label>
-                    <input type="text" id="multiple-loan-borrower" name="borrower_name" placeholder="Nom de l'emprunteur" required>
+                    <label for="edition-loan-borrower">Emprunteur</label>
+                    <input type="text" id="edition-loan-borrower" name="borrower_name" placeholder="Nom de l'emprunteur" required>
 
-                    <button type="submit" class="button button-otl">Enregistrer les prêts</button>
+                    <button type="submit" class="button button-ats">Enregistrer le prêt</button>
                 </form>
+                <?php endif; ?>
             </section>
 
             <!-- Panneau : liste des prêts -->
             <section class="loans-panel loans-panel--full">
                 <div class="loans-list-header">
                     <h2 class="loans-panel-title">
-                        <img src="https://api.iconify.design/mdi/format-list-bulleted.svg?color=%2338bdf8" width="20" height="20" alt="">
+                        <img src="https://api.iconify.design/mdi/format-list-bulleted.svg?color=<?= $icon_color ?>" width="20" height="20" alt="">
                         Prêts en cours
                     </h2>
                     <input type="text" id="loan-search" class="loans-search-input" placeholder="Filtrer par série ou emprunteur…" autocomplete="off">
@@ -215,6 +253,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['loan_action'])) {
         // Données des séries pour l'autocomplétion
         window.seriesData = <?= json_encode(array_values(array_map(fn($s) => ['id' => $s['id'], 'name' => $s['name']], $data))) ?>;
 
+        // Éditions physiques par animé : { id de série: [{ id, comment }] }
+        const animeEditions = <?= json_encode((object)array_column(array_map(fn($s) => [
+            'id'       => $s['id'],
+            'editions' => array_map(fn($e) => ['id' => $e['id'], 'comment' => $e['comment']], $s['editions']),
+        ], $lendable_anime), 'editions', 'id'), JSON_HEX_TAG) ?>;
+        // Emprunteur par édition en prêt, tenu à jour par loadLoanList().
+        let editionBorrowers = {};
+
         // Fonctions utilitaires
         function normalizeString(str) {
             return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -244,7 +290,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['loan_action'])) {
         window.alert = (msg) => showCustomAlert('Avertissement', msg);
 
         // ── Recherche de série (dropdown) ─────────────────────────────────────
-        function setupSeriesSearch(inputId, resultsId, hiddenId) {
+        // onChange : appelé à chaque sélection (ou désélection) d'une série.
+        function setupSeriesSearch(inputId, resultsId, hiddenId, onChange = () => {}) {
             const input   = document.getElementById(inputId);
             const results = document.getElementById(resultsId);
             const hidden  = document.getElementById(hiddenId);
@@ -260,6 +307,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['loan_action'])) {
                 });
                 results.style.display = found > 0 ? 'block' : 'none';
                 hidden.value = '';
+                onChange();
             });
 
             results.querySelectorAll('div').forEach(div => {
@@ -267,6 +315,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['loan_action'])) {
                     input.value         = div.textContent;
                     hidden.value        = div.dataset.id;
                     results.style.display = 'none';
+                    onChange();
                 });
             });
 
@@ -277,40 +326,93 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['loan_action'])) {
             });
         }
 
-        setupSeriesSearch('loan-series-search',          'loan-series-results',          'loan-selected-series-id');
-        setupSeriesSearch('multiple-loan-series-search', 'multiple-loan-series-results', 'multiple-loan-selected-series-id');
+        setupSeriesSearch('loan-series-search', 'loan-series-results', 'loan-selected-series-id');
 
-        // ── Soumission formulaire unique ──────────────────────────────────────
-        document.getElementById('add-single-loan-form').addEventListener('submit', async function(e) {
+        // ── Choix de l'édition d'un animé ─────────────────────────────────────
+        const editionForm = document.getElementById('add-edition-loan-form');
+
+        function refreshEditionSelect() {
+            if (!editionForm) return;
+            const select   = document.getElementById('edition-loan-edition');
+            const seriesId = document.getElementById('edition-loan-selected-series-id').value;
+            const editions = animeEditions[seriesId] || [];
+            const previous = select.value;
+            const free     = editions.filter(e => !editionBorrowers[e.id]);
+
+            let hint = 'Choisir une édition…';
+            if (!seriesId) hint = 'Sélectionnez d\'abord un animé';
+            else if (!free.length) hint = 'Toutes les éditions sont déjà prêtées';
+
+            select.replaceChildren(new Option(hint, ''));
+            editions.forEach(e => {
+                const borrower = editionBorrowers[e.id];
+                const option   = new Option(e.comment + (borrower ? ` (prêtée à ${borrower})` : ''), e.id);
+                option.disabled = !!borrower;
+                select.add(option);
+            });
+            select.disabled = !seriesId;
+
+            // Une seule possibilité : inutile de la faire choisir.
+            if (free.length === 1) select.value = free[0].id;
+            else if (free.some(e => String(e.id) === previous)) select.value = previous;
+        }
+
+        if (editionForm) {
+            setupSeriesSearch('edition-loan-series-search', 'edition-loan-series-results', 'edition-loan-selected-series-id', refreshEditionSelect);
+            refreshEditionSelect();
+
+            editionForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const fd = new FormData(this);
+                fd.append('loan_action', 'add_edition_loan');
+                const res = await fetch('page-prets.php', { method: 'POST', body: new URLSearchParams(fd) });
+                const data = await res.json();
+                if (data.success) {
+                    this.reset();
+                    document.getElementById('edition-loan-selected-series-id').value = '';
+                    refreshEditionSelect();
+                    loadLoanList();
+                    showCustomAlert('Succès', 'Prêt enregistré.');
+                } else {
+                    showCustomAlert('Erreur', data.message || 'Une erreur est survenue.');
+                }
+            });
+        }
+
+        // ── Prêt de tomes : un seul, ou une plage si la case est cochée ───────
+        const loanForm     = document.getElementById('add-loan-form');
+        const loanMultiple = document.getElementById('loan-multiple');
+        const loanStart    = document.getElementById('loan-start-volume');
+        const loanEnd      = document.getElementById('loan-end-volume');
+
+        function refreshLoanMode() {
+            const multiple = loanMultiple.checked;
+            document.getElementById('loan-volume-label').textContent = multiple ? 'Plage de tomes' : 'Numéro du tome';
+            document.getElementById('loan-range-separator').hidden   = !multiple;
+            loanStart.placeholder = multiple ? 'Début' : 'Ex : 3';
+            loanEnd.hidden        = !multiple;
+            loanEnd.disabled      = !multiple; // désactivé : ni validé, ni envoyé
+            loanEnd.min           = loanStart.value || 1;
+            loanForm.querySelector('button[type="submit"]').textContent = multiple ? 'Enregistrer les prêts' : 'Enregistrer le prêt';
+        }
+        loanMultiple.addEventListener('change', refreshLoanMode);
+        loanStart.addEventListener('input', refreshLoanMode);
+        refreshLoanMode();
+
+        loanForm.addEventListener('submit', async function(e) {
             e.preventDefault();
+            const multiple = loanMultiple.checked;
             const fd = new FormData(this);
-            fd.append('loan_action', 'add_single_loan');
+            fd.append('loan_action', multiple ? 'add_multiple_loans' : 'add_single_loan');
+            if (!multiple) fd.append('volume_number', loanStart.value);
             const res = await fetch('page-prets.php', { method: 'POST', body: new URLSearchParams(fd) });
             const data = await res.json();
             if (data.success) {
                 this.reset();
-                document.getElementById('loan-series-search').value = '';
                 document.getElementById('loan-selected-series-id').value = '';
+                refreshLoanMode();
                 loadLoanList();
-                showCustomAlert('Succès', 'Prêt enregistré.');
-            } else {
-                showCustomAlert('Erreur', data.message || 'Une erreur est survenue.');
-            }
-        });
-
-        // ── Soumission formulaire multiple ────────────────────────────────────
-        document.getElementById('add-multiple-loans-form').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            const fd = new FormData(this);
-            fd.append('loan_action', 'add_multiple_loans');
-            const res = await fetch('page-prets.php', { method: 'POST', body: new URLSearchParams(fd) });
-            const data = await res.json();
-            if (data.success) {
-                this.reset();
-                document.getElementById('multiple-loan-series-search').value = '';
-                document.getElementById('multiple-loan-selected-series-id').value = '';
-                loadLoanList();
-                showCustomAlert('Succès', 'Prêts enregistrés.');
+                showCustomAlert('Succès', multiple ? 'Prêts enregistrés.' : 'Prêt enregistré.');
             } else {
                 showCustomAlert('Erreur', data.message || 'Une erreur est survenue.');
             }
@@ -335,13 +437,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['loan_action'])) {
                 body: 'loan_action=get_loans'
             });
             const data = await res.json();
-            if (data.success) displayLoanList(data.loans);
+            if (!data.success) return;
+            editionBorrowers = {};
+            data.edition_loans.forEach(item => item.loans.forEach(loan => {
+                editionBorrowers[loan.edition_id] = loan.borrower_name;
+            }));
+            refreshEditionSelect();
+            displayLoanList([...data.loans, ...data.edition_loans]);
         }
 
         function displayLoanList(loans) {
             const container = document.getElementById('loan-list');
             if (!loans || loans.length === 0) {
-                container.innerHTML = '<p class="loans-empty">Aucun tome prêté en ce moment. 📚</p>';
+                container.innerHTML = '<p class="loans-empty">Aucun prêt en ce moment. 📚</p>';
                 return;
             }
 
@@ -365,15 +473,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['loan_action'])) {
 
                 html += `<ul class="loan-volumes-list">`;
                 loanItems.forEach(loan => {
+                    const label  = loan.edition_id ? `📀 ${htmlEscape(loan.edition_label)}` : `Tome ${loan.volume_number}`;
+                    const target = loan.edition_id ? `data-edition-id="${loan.edition_id}"` : `data-volume-number="${loan.volume_number}"`;
                     html += `<li>
-                        <span>Tome ${loan.volume_number} → <strong>${htmlEscape(loan.borrower_name)}</strong></span>
-                        <button class="remove-loan-btn button-sm" data-series-id="${loan.series_id}" data-volume-number="${loan.volume_number}">Retirer</button>
+                        <span>${label} → <strong>${htmlEscape(loan.borrower_name)}</strong></span>
+                        <button class="remove-loan-btn button-sm" data-series-id="${loan.series_id}" ${target}>Retirer</button>
                     </li>`;
                 });
                 html += `</ul>`;
 
                 if (loanItems.length > 1) {
-                    html += `<button class="remove-all-loans-btn" data-series-id="${loanItems[0].series_id}">Tout retirer</button>`;
+                    html += `<button class="remove-all-loans-btn" data-series-id="${loanItems[0].series_id}" data-action="${loanItems[0].edition_id ? 'remove_all_edition_loans' : 'remove_all_loans'}">Tout retirer</button>`;
                 }
 
                 div.innerHTML = html;
@@ -385,7 +495,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['loan_action'])) {
                 btn.addEventListener('click', async function() {
                     const confirmed = await showCustomConfirm('Confirmation', 'Retirer ce prêt ?');
                     if (!confirmed) return;
-                    const fd = `loan_action=remove_loan&series_id=${this.dataset.seriesId}&volume_number=${this.dataset.volumeNumber}`;
+                    const fd = this.dataset.editionId
+                        ? `loan_action=remove_edition_loan&edition_id=${this.dataset.editionId}`
+                        : `loan_action=remove_loan&series_id=${this.dataset.seriesId}&volume_number=${this.dataset.volumeNumber}`;
                     const res = await fetch('page-prets.php', { method: 'POST', headers: {'Content-Type':'application/x-www-form-urlencoded'}, body: fd });
                     const data = await res.json();
                     if (data.success) loadLoanList();
@@ -396,7 +508,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['loan_action'])) {
                 btn.addEventListener('click', async function() {
                     const confirmed = await showCustomConfirm('Confirmation', 'Retirer tous les prêts de cette série ?');
                     if (!confirmed) return;
-                    const fd = `loan_action=remove_all_loans&series_id=${this.dataset.seriesId}`;
+                    const fd = `loan_action=${this.dataset.action}&series_id=${this.dataset.seriesId}`;
                     const res = await fetch('page-prets.php', { method: 'POST', headers: {'Content-Type':'application/x-www-form-urlencoded'}, body: fd });
                     const data = await res.json();
                     if (data.success) loadLoanList();

@@ -31,6 +31,14 @@ function clean_duplicates(): array {
     if (!empty($deleted_loans)) {
         $new_loans = array_values(array_filter($loans, fn($loan) => in_array($loan['series_id'], $series_ids)));
         save_loans($new_loans);
+    }
+
+    $deleted_edition_series = array_diff(array_unique(array_column(load_edition_loans(), 'series_id')), $series_ids);
+    foreach ($deleted_edition_series as $series_id) {
+        remove_all_edition_loans((string)$series_id);
+    }
+
+    if (!empty($deleted_loans) || !empty($deleted_edition_series)) {
         $messages[] = "Prêts de séries supprimées nettoyés.";
     }
 

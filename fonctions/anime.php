@@ -20,7 +20,7 @@
 // (registre des types, vignettes, éditions, statut de visionnage),
 // fonctions/episodes.php (création et tenue de la liste des épisodes),
 // config.php (load_data(), upsert_series_row(), replace_series_volumes(),
-// replace_series_editions()).
+// replace_series_editions()), fonctions/loans.php (series_editions_detail()).
 // ────────────────────────────────────────────────────────────────────────────
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -304,7 +304,8 @@ function add_anime_series(array $data, array $media, bool $download_cover = true
 //   rewatch_count        nombre de revisionnages — normalement importé
 //                        d'Anilist (champ `repeat`), mais corrigeable ici à la
 //                        main (série revue hors suivi Anilist, oubli, etc.)
-//   editions             liste de commentaires d'éditions physiques
+//   editions             liste d'éditions physiques ['id', 'comment'] ; retirer
+//                        une édition en cours de prêt est REFUSÉ
 //   new_image            chemin d'une vignette fraîchement téléversée
 //   remove_image         true pour effacer la vignette personnalisée
 //
@@ -325,6 +326,29 @@ function update_anime_series(array $data, string $series_id, array $fields): arr
 
     if (!is_anime($series)) {
         return ['success' => false, 'data' => $data, 'message' => "Cette série n'est pas une série animée."];
+    }
+
+    // ── Éditions en prêt : pas de retrait tant que l'objet n'est pas rendu ───
+    // Contrôle fait avant toute modification : un refus laisse la fiche intacte.
+    $submitted = null;
+    if (array_key_exists('editions', $fields)) {
+        $submitted = sanitize_editions($fields['editions']);
+        $kept_ids  = array_column($submitted, 'id');
+        $blocked   = [];
+        foreach (series_editions_detail($series) as $edition) {
+            if ($edition['borrower'] !== '' && !in_array($edition['id'], $kept_ids, true)) {
+                $blocked[] = '« ' . $edition['comment'] . ' » (' . $edition['borrower'] . ')';
+            }
+        }
+        if (!empty($blocked)) {
+            if (!empty($fields['new_image'])) @unlink($fields['new_image']);
+            return [
+                'success' => false,
+                'data'    => $data,
+                'message' => "Impossible de retirer une édition en cours de prêt : " . implode(', ', $blocked)
+                           . ". Enregistrez d'abord son retour sur la page des prêts.",
+            ];
+        }
     }
 
     $messages = [];
@@ -364,16 +388,6 @@ function update_anime_series(array $data, string $series_id, array $fields): arr
         }
     }
 
-    // ── Éditions physiques ──────────────────────────────────────────────────
-    if (array_key_exists('editions', $fields)) {
-        $submitted = sanitize_edition_comments($fields['editions']);
-        $data[$key]['editions'] = array_map(
-            fn($comment, $i) => ['comment' => $comment, 'position' => $i],
-            $submitted,
-            array_keys($submitted)
-        );
-    }
-
     // ── Vignette personnalisée ──────────────────────────────────────────────
     // Sa suppression ne touche pas à la vignette Anilist : celle-ci réapparaît
     // d'elle-même, la cascade de series_thumbnail() faisant le reste.
@@ -393,8 +407,8 @@ function update_anime_series(array $data, string $series_id, array $fields): arr
     }
 
     upsert_series_row($data[$key]);
-    if (array_key_exists('editions', $fields)) {
-        replace_series_editions($series_id, $data[$key]['editions']);
+    if ($submitted !== null) {
+        $data[$key]['editions'] = replace_series_editions($series_id, $submitted);
     }
 
     return [

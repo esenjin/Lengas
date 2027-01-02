@@ -179,7 +179,7 @@ $__newer_versions = lengas_newer_versions();
                 <li>
                     <a href="<?= $pages ?>page-prets.php"
                        class="sidebar-link <?= $current_page === 'page-prets.php' ? 'is-active is-active--green' : '' ?>"
-                       data-tooltip="Livres prêtés">
+                       data-tooltip="Prêts">
                         <img src="https://api.iconify.design/mdi/book-arrow-right.svg?color=<?= $__c_green ?>" width="22" height="22" alt="">
                     </a>
                 </li>

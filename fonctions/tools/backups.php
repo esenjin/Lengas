@@ -160,6 +160,7 @@ function build_json_export(): array {
     $collection = function_exists('load_data')     ? load_data()     : [];
     $wishlist   = function_exists('load_wishlist') ? load_wishlist() : [];
     $loans      = function_exists('load_loans')    ? load_loans()    : [];
+    $edition_loans = function_exists('load_edition_loans') ? load_edition_loans() : [];
     $read       = function_exists('load_read')     ? load_read()     : [];
 
     // Options (on retire le hash de mot de passe par prudence — il n'y est pas
@@ -177,6 +178,7 @@ function build_json_export(): array {
         'collection'     => $collection,
         'wishlist'       => $wishlist,
         'loans'          => $loans,
+        'edition_loans'  => $edition_loans,
         'read_elsewhere' => $read,
         'options'        => $options,
     ];

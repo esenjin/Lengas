@@ -532,17 +532,17 @@ function series_edition_comment_max(): int {
     return 100;
 }
 
-// Normalise une liste de commentaires : suppression des vides, découpe à
-// 100 caractères, plafond à 5 entrées. Renvoie une liste de chaînes.
-function sanitize_edition_comments($comments): array {
+// Normalise une liste d'éditions (chaînes, ou tableaux ['id', 'comment']) :
+// suppression des vides, découpe à 100 caractères, plafond à 5 entrées.
+// Renvoie une liste de ['id' => int (0 = nouvelle), 'comment' => string].
+function sanitize_editions($editions): array {
     $out = [];
-    foreach ((array)$comments as $comment) {
-        if (is_array($comment)) {
-            $comment = $comment['comment'] ?? '';
-        }
+    foreach ((array)$editions as $edition) {
+        $id      = is_array($edition) ? (int)($edition['id'] ?? 0) : 0;
+        $comment = is_array($edition) ? ($edition['comment'] ?? '') : $edition;
         $comment = trim(preg_replace('/\s+/u', ' ', (string)$comment));
         if ($comment === '') continue;
-        $out[] = mb_substr($comment, 0, series_edition_comment_max());
+        $out[] = ['id' => $id, 'comment' => mb_substr($comment, 0, series_edition_comment_max())];
         if (count($out) >= series_editions_max()) break;
     }
     return $out;
