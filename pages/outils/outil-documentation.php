@@ -24,8 +24,11 @@ function doc_figure(string $name, string $caption): void {
     echo '<figure class="doc-figure">';
     if ($found !== null) {
         $url = htmlspecialchars(asset_url($found), ENT_QUOTES);
+        // Dimensions annoncées : la place est réservée avant le chargement
+        // différé, sans quoi les sections se décalent pendant un saut du sommaire.
+        $size = getimagesize($found);
         echo '<a href="' . $url . '" target="_blank" rel="noopener"><img src="' . $url
-            . '" alt="' . htmlspecialchars($caption, ENT_QUOTES) . '" loading="lazy"></a>';
+            . '" alt="' . htmlspecialchars($caption, ENT_QUOTES) . '" ' . ($size[3] ?? '') . ' loading="lazy"></a>';
     } else {
         echo '<div class="doc-figure-missing">Capture à ajouter : <code>assets/img/doc/'
             . htmlspecialchars($name) . '.png</code></div>';

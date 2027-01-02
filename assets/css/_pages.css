@@ -1052,6 +1052,7 @@ body.with-sidebar .logout-container {
 .doc-figure img {
     display: block;
     max-width: 100%;
+    height: auto;
     border: var(--border-subtle);
     border-radius: var(--border-radius-sm);
 }
