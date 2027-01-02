@@ -325,7 +325,9 @@ body.with-sidebar .logout-container {
 /* ── Grille Wishlist ───────────────────────────────────────────────────── */
 .wishlist-page-layout {
     display: grid;
-    grid-template-columns: 320px 1fr;
+    /* minmax(0, …) : sans lui, la barre de filtres impose sa largeur à la
+       colonne, qui déborde de l'écran. */
+    grid-template-columns: 320px minmax(0, 1fr);
     gap: 20px;
     align-items: start;
 }
@@ -452,7 +454,7 @@ body.with-sidebar .logout-container {
 .wishlist-controls {
     display: flex;
     flex-direction: row;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     flex-shrink: 0;
@@ -815,6 +817,9 @@ body.with-sidebar .logout-container {
     border: var(--border-subtle);
     border-radius: var(--border-radius-sm);
 }
+
+/* Sans cette règle, le display:flex ci-dessus annulerait l'attribut hidden. */
+.wishlist-move-selected[hidden] { display: none; }
 
 .wishlist-move-selected-thumb {
     width: 34px;
